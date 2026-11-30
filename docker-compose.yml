@@ -11,7 +11,5 @@ services:
       TZ: Europe/Berlin
       PUID: "3101"   # Benutzer, dem ./data gehören soll
       PGID: "3101"
-      # Für die KI-Erkennung (alternativ in der App unter „Mehr → KI-Erkennung“):
-      # ANTHROPIC_API_KEY: sk-ant-...
     volumes:
       - ./data:/data

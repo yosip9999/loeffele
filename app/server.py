@@ -1,14 +1,12 @@
 #!/usr/bin/env python3
 """Löffele – Backrezepte im Bekanntenkreis teilen.
 
-Python-Standardbibliothek; nur die KI-Erkennung nutzt zusätzlich das Paket „anthropic“ (optional).
+Nur Python-Standardbibliothek, keine weiteren Pakete.
 Daten liegen als JSON in DATA_DIR, Fotos daneben in DATA_DIR/photos.
 Umgebungsvariablen:
   PORT               (Standard 8000)
   DATA_DIR           (Standard ./data)
   BACKUP_KEEP        Anzahl automatischer Sicherungen (Standard 60)
-  ANTHROPIC_API_KEY  Schlüssel für die KI-Rezepterkennung (alternativ in der App unter „Mehr“)
-  AI_MODEL           Claude-Modell (Standard claude-opus-5-5)
 """
 import base64, datetime, gzip, json, os, re, secrets, shutil, tempfile, threading, time
 import urllib.parse
@@ -17,7 +15,7 @@ from pathlib import Path
 
 import importer
 
-VERSION = '1.1.0'
+VERSION = '1.2.0'
 BASE = Path(__file__).resolve().parent
 STATIC = BASE / 'static'
 DATA_DIR = Path(os.environ.get('DATA_DIR', BASE.parent / 'data')).resolve()
@@ -115,22 +113,8 @@ def load_db():
 
 def public_state():
     s = {k: v for k, v in DB.items() if k != 'settings'}
-    s['ai'] = ai_status()
     s['version_app'] = VERSION
     return s
-
-
-# ---------------------------------------------------------------- KI-Schlüssel
-def ai_key():
-    return os.environ.get('ANTHROPIC_API_KEY') or DB.get('settings', {}).get('ai_key', '')
-
-
-def ai_status():
-    if not importer.ai_available():
-        return {'ready': False, 'reason': 'Paket „anthropic“ fehlt auf dem Server'}
-    if not ai_key():
-        return {'ready': False, 'reason': 'Kein API-Schlüssel hinterlegt'}
-    return {'ready': True, 'from_env': bool(os.environ.get('ANTHROPIC_API_KEY'))}
 
 
 # ---------------------------------------------------------------- Fotos
@@ -366,20 +350,6 @@ def act_rename(q):
     return {'name': new}
 
 
-def act_settings(q):
-    person(q)
-    s = DB.setdefault('settings', {})
-    if 'ai_key' in q:
-        key = clean(q.get('ai_key'), 300)
-        if key and not key.startswith('sk-ant-'):
-            raise ValueError('Das sieht nicht nach einem Anthropic-Schlüssel aus (beginnt mit „sk-ant-“)')
-        if key:
-            s['ai_key'] = key
-        else:
-            s.pop('ai_key', None)
-    return {'ai': ai_status()}
-
-
 def act_backup_restore(q):
     person(q)
     name = str(q.get('name') or '')
@@ -398,7 +368,7 @@ ACTIONS = {
     'person': act_person, 'rename': act_rename, 'recipe': act_recipe, 'recipe/delete': act_recipe_delete,
     'favorite': act_favorite, 'collection': act_collection, 'collection/toggle': act_collection_toggle,
     'collection/delete': act_collection_delete, 'trash/restore': act_trash_restore,
-    'settings': act_settings, 'backup/restore': act_backup_restore,
+    'backup/restore': act_backup_restore,
 }
 
 
@@ -412,9 +382,8 @@ def imp_photo(q):
 def imp_url(q):
     with LOCK:
         person(q)
-        key = ai_key()
     url = str(q.get('url') or '').strip()
-    draft, image = importer.from_url(url, key)
+    draft, image = importer.from_url(url)
     if image:
         try:
             draft['photos'] = [store_photo(image)]
@@ -426,31 +395,13 @@ def imp_url(q):
 def imp_text(q):
     with LOCK:
         person(q)
-        key = ai_key()
     text = str(q.get('text') or '')[:60000]
     if not text.strip():
         raise ValueError('Bitte Text einfügen')
-    if q.get('ai') and key:
-        return {'draft': importer.from_ai(key, text=text), 'via': 'ai'}
     return {'draft': importer.from_text(text), 'via': 'text'}
 
 
-def imp_ai(q):
-    with LOCK:
-        person(q)
-        key = ai_key()
-    if not key:
-        raise ValueError('Für die KI-Erkennung fehlt noch der API-Schlüssel (Mehr → KI-Erkennung)')
-    images = [data_url_bytes(x) for x in (q.get('images') or [])[:4]]
-    if not images and not str(q.get('text') or '').strip():
-        raise ValueError('Bitte ein Foto oder Text mitschicken')
-    draft = importer.from_ai(key, images=images, text=str(q.get('text') or '')[:60000])
-    if q.get('keep_photo') and images:
-        draft['photos'] = [store_photo(images[0])]
-    return {'draft': draft}
-
-
-IMPORTS = {'photo': imp_photo, 'import/url': imp_url, 'import/text': imp_text, 'import/ai': imp_ai}
+IMPORTS = {'photo': imp_photo, 'import/url': imp_url, 'import/text': imp_text}
 
 
 # ---------------------------------------------------------------- HTTP

@@ -2,7 +2,7 @@
 
 # Löffele
 
-**Backrezepte für Familie und Freunde.** Link von Chefkoch einfügen, Omas Rezeptkarte fotografieren oder ein Rezept aus WhatsApp kopieren: Löffele macht daraus ein sauberes Backrezept mit Zutaten, Schritten und Ofen-Angaben. Alle im Bekanntenkreis sehen alle Rezepte, sammeln ihre Favoriten und backen Schritt für Schritt nach, von Kuchen und Torten über Brot und Brötchen bis zu Plätzchen und Herzhaftem.
+**Backrezepte für Familie und Freunde.** Link von Chefkoch einfügen oder ein Rezept aus WhatsApp kopieren: Löffele macht daraus ein sauberes Backrezept mit Zutaten, Schritten und Ofen-Angaben. Alle im Bekanntenkreis sehen alle Rezepte, sammeln ihre Favoriten und backen Schritt für Schritt nach, von Kuchen und Torten über Brot und Brötchen bis zu Plätzchen und Herzhaftem.
 
 Eine selbst gehostete Web-App für Docker oder TrueNAS SCALE, die auf dem Handy aussieht wie eine iPhone-App und sich auf dem Startbildschirm installieren lässt. **Projektseite:** [yosip9999.github.io/loeffele](https://yosip9999.github.io/loeffele/)
 
@@ -16,10 +16,10 @@ Eine selbst gehostete Web-App für Docker oder TrueNAS SCALE, die auf dem Handy 
 ## Funktionen
 
 **Rezepte einfügen, so einfach wie möglich**
-- **Ein Feld für alles:** Link, Rezepttext oder Foto einfügen, Löffele erkennt selbst, was es ist. Ein Tipp auf **Einfügen** übernimmt die Zwischenablage.
+- **Ein Feld für alles:** Link oder Rezepttext einfügen, Löffele erkennt selbst, was es ist. Ein Tipp auf **Einfügen** übernimmt die Zwischenablage.
 - **Per Link:** liest die Rezeptdaten von Chefkoch, Lecker, Eat Smarter, Kitchen Stories, BBC Good Food und fast allen Food-Blogs (schema.org) mitsamt Foto, Zeiten und Portionen. Werbetexte fliegen raus.
-- **Per Text:** erkennt Zutaten- und Zubereitungsblöcke, Mengen, Nummerierungen, Zwischenüberschriften („Für den Teig“), Portionen und Zeiten, auch ohne KI.
-- **Per Foto (KI, optional):** Backbuchseiten, handgeschriebene Rezeptkarten und Screenshots, auch mehrere Seiten auf einmal. Fremdsprachige Rezepte werden übersetzt und Cups/°F umgerechnet.
+- **Per Text:** erkennt Zutaten- und Zubereitungsblöcke, Mengen, Nummerierungen, Zwischenüberschriften („Für den Teig“), Portionen, Zeiten und Ofen-Angaben.
+- **Aus einem Foto:** Mit der Live-Text-Funktion des iPhones (bzw. Google Lens auf Android) den Text aus dem Foto kopieren und in Löffele einfügen.
 - **Aus Safari & Co. teilen:** Kurzbefehl fürs iPhone, Teilen-Menü auf Android, Lesezeichen für den Computer. Auf dem Computer geht auch Hineinziehen und Cmd+V irgendwo in der App.
 - Vor dem Speichern prüfst du alles im Editor; Löffele warnt, wenn es das Rezept schon gibt.
 
@@ -79,20 +79,12 @@ Danach läuft Löffele auf `http://localhost:8002`, die Daten liegen in `./data`
 ### Ohne Docker
 
 ```bash
-pip install -r requirements.txt   # nur für die KI-Erkennung nötig
 PORT=8002 python3 app/server.py
 ```
 
 ## HTTPS empfohlen
 
 Damit die App auf dem Handy richtig installierbar ist und **Einfügen per Knopfdruck**, Offline-Modus und „Bildschirm bleibt an“ funktionieren, verlangen die Browser HTTPS. Am einfachsten über einen Reverse-Proxy (Nginx Proxy Manager, Caddy, Traefik) oder Tailscale (`tailscale serve`). Ohne HTTPS funktioniert alles andere trotzdem; Einfügen geht dann per langem Tippen ins Feld.
-
-## KI-Erkennung einrichten (optional)
-
-1. Unter [console.anthropic.com](https://console.anthropic.com/settings/keys) einen API-Schlüssel anlegen und etwas Guthaben aufladen.
-2. Den Schlüssel in der App unter **Mehr → KI-Erkennung** eintragen, oder als Umgebungsvariable `ANTHROPIC_API_KEY` setzen.
-
-Der Schlüssel bleibt auf dem Server und wird nie an die Handys geschickt. Genutzt wird Claude Opus 5.5 (`AI_MODEL` zum Ändern). Lehnt das Modell eine Anfrage ab, springt automatisch ein Ersatzmodell ein. Ein Foto-Rezept kostet etwa 2–5 Cent. Ohne Schlüssel klappen Links und eingefügter Text weiterhin; für Fotos hilft dann die Live-Text-Funktion des iPhones (lange auf den Text im Foto drücken → Kopieren → in Löffele einfügen).
 
 ## Rezepte aus Safari teilen (iPhone)
 
@@ -104,14 +96,12 @@ In der App unter **Mehr → Aus Safari, Chrome & Co. teilen** steht eine Anleitu
 |---|---|---|
 | `PORT` | `8000` | Port im Container |
 | `DATA_DIR` | `/data` | Datenordner (Rezepte als JSON, Fotos, Sicherungen) |
-| `ANTHROPIC_API_KEY` | – | Schlüssel für die KI-Erkennung |
-| `AI_MODEL` | `claude-opus-5-5` | Claude-Modell für die Erkennung |
 | `BACKUP_KEEP` | `60` | Anzahl automatischer Sicherungen |
 | `PUID` / `PGID` | `3101` | Benutzer, dem der Datenordner gehört |
 
 ## Technik
 
-Python-Server nur mit der Standardbibliothek (plus das `anthropic`-Paket für die KI), reines HTML/CSS/JavaScript ohne Build-Schritt. Die Daten liegen als eine JSON-Datei im Datenordner, Fotos daneben. Vorbilder für Bedienung und Import waren Mela, Paprika und Crouton. Die Projektseite liegt in `docs/` (GitHub Pages).
+Python-Server nur mit der Standardbibliothek, reines HTML/CSS/JavaScript ohne Build-Schritt, keine externen Dienste. Die Daten liegen als eine JSON-Datei im Datenordner, Fotos daneben. Vorbilder für Bedienung und Import waren Mela, Paprika und Crouton. Die Projektseite liegt in `docs/` (GitHub Pages).
 
 ## Lizenz
 

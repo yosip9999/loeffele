@@ -9,7 +9,6 @@ services:
       - loeffele-data:/data
     environment:
       TZ: Europe/Berlin
-      # ANTHROPIC_API_KEY: sk-ant-...   # optional, für die KI-Erkennung
 
 volumes:
   loeffele-data:

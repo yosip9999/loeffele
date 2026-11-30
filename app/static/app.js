@@ -37,7 +37,6 @@ const P = {
   link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
   text: '<path d="M5 6h14M5 10h14M5 14h9M5 18h6"/>',
   paste: '<rect x="5" y="4.5" width="14" height="16" rx="2.5"/><path d="M9 4.5V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v.5a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1zM9 11h6M9 15h4"/>',
-  sparkle: '<path d="M12 3.5l1.6 4.9 4.9 1.6-4.9 1.6L12 16.5l-1.6-4.9L5.5 10l4.9-1.6z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>',
   play: '<path d="M8 5.5v13l10-6.5z"/>',
   pause: '<path d="M9 5.5v13M15 5.5v13"/>',
   list: '<path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.5" cy="6.5" r=".8" class="dot"/><circle cx="4.5" cy="12" r=".8" class="dot"/><circle cx="4.5" cy="17.5" r=".8" class="dot"/>',
@@ -80,7 +79,7 @@ function ovenAlt(r) {
 }
 
 // ---------------------------------------------------------------- Zustand & Server
-let S = LS.get('lf-state', null) || { rev: 0, people: [], recipes: [], collections: [], favorites: {}, trash: [], ai: { ready: false } };
+let S = LS.get('lf-state', null) || { rev: 0, people: [], recipes: [], collections: [], favorites: {}, trash: [] };
 let ME = LS.get('lf-user', '');
 const UI = { filter: 'alle', sort: LS.get('lf-sort', 'neu'), search: '', tab: {}, scroll: {}, checked: {}, scale: {}, seg: {} };
 
@@ -549,7 +548,6 @@ function searchResults() {
 function viewMore(main) {
   setNav({ title: 'Mehr' });
   const mine = S.recipes.filter(r => r.by === ME).length;
-  const ai = S.ai || {};
   main.innerHTML = `<div class="large"><div><h1>Mehr</h1></div></div>
     <div class="me-card">${avatar(ME)}<div class="grow" style="flex:1"><b>${esc(ME)}</b><span>${mine} ${mine === 1 ? 'Rezept' : 'Rezepte'} eingestellt</span></div><button class="btn" style="height:36px;padding:0 14px;font-size:15px" data-act="rename">Ändern</button></div>
     <div class="list-h">Miteinander</div>
@@ -560,7 +558,6 @@ function viewMore(main) {
     <div class="list-h">Rezepte einfügen</div>
     <div class="list">
       <button class="row" data-act="shareSetup"><span class="ico" style="background:#5E7487">${I('share')}</span><span class="grow"><span class="t">Aus Safari, Chrome &amp; Co. teilen</span><span class="s">Kurzbefehl fürs iPhone, Lesezeichen für den Computer</span></span>${I('chev', 'chev')}</button>
-      <button class="row" data-act="aiSetup"><span class="ico" style="background:linear-gradient(120deg,#6F6577,#9A6A42)">${I('sparkle')}</span><span class="grow"><span class="t">KI-Erkennung</span><span class="s">Fotos von Backbüchern und Rezeptkarten lesen</span></span><span class="v">${ai.ready ? 'An' : 'Aus'}</span>${I('chev', 'chev')}</button>
     </div>
     <div class="list-h">Daten</div>
     <div class="list">
@@ -572,22 +569,18 @@ function viewMore(main) {
 }
 
 // ---------------------------------------------------------------- Hinzufügen: ein Feld für alles
-const addState = { images: [] };
 function openAdd(prefill = {}) {
   if (topSheet()?.kind === 'add') return topSheet();
-  addState.images = [];
-  const ai = S.ai?.ready;
   const sh = openSheet(sheetHead('Rezept hinzufügen') + `<div class="sh-body" id="add-body">
     <button class="paste-btn" data-act="pasteClip">${I('paste')} Einfügen</button>
     <p class="sh-sub" style="margin:10px 28px 12px;font-size:14px">Link oder Rezepttext kopieren, dann hier tippen.</p>
     <div class="add-box" id="add-box">
-      <div class="thumbs" id="add-thumbs" hidden></div>
       <textarea id="add-in" rows="3" placeholder="…oder hier eintippen bzw. einfügen: Link, Rezepttext aus WhatsApp, E-Mail, Webseite …" autocapitalize="sentences"></textarea>
-      <div class="add-bar"><span class="hint" id="add-hint">${ai ? `<span class="ai-badge">${I('sparkle')}KI</span> erkennt Zutaten und Schritte` : 'Zutaten und Schritte werden automatisch erkannt'}</span>
+      <div class="add-bar"><span class="hint" id="add-hint">Zutaten und Schritte werden automatisch erkannt</span>
       <button class="btn primary" id="add-go" data-act="addGo" disabled>Übernehmen</button></div>
     </div>
     <div class="opts">
-      <button class="opt" data-act="addPhotos"><span class="oi" style="background:linear-gradient(135deg,#6F6577,#8F7F98)">${I('camera')}</span><b>Foto${ai ? ' <span class="ai-badge">KI</span>' : ''}</b><span>Backbuch, Rezeptkarte, Screenshot</span></button>
+      <button class="opt" data-act="photoHint"><span class="oi" style="background:linear-gradient(135deg,#6F6577,#8F7F98)">${I('camera')}</span><b>Aus einem Foto</b><span>Backbuch, Rezeptkarte, Screenshot</span></button>
       <button class="opt" data-act="addManual"><span class="oi" style="background:linear-gradient(135deg,#B08560,#86624A)">${I('pencil')}</span><b>Selbst schreiben</b><span>Leeres Rezept anlegen</span></button>
     </div>
     <div class="list" style="margin-top:14px"><button class="row plain" data-act="shareSetup"><span class="grow"><span class="t" style="font-size:15px">Direkt aus Safari oder Chrome teilen</span><span class="s">So landet ein Rezept mit zwei Tipps in Löffele</span></span>${I('chev', 'chev')}</button></div>
@@ -596,8 +589,8 @@ function openAdd(prefill = {}) {
   const ta = $('#add-in', sh.el), box = $('#add-box', sh.el);
   const upd = () => {
     const v = ta.value.trim();
-    $('#add-go', sh.el).disabled = !v && !addState.images.length;
-    $('#add-go', sh.el).textContent = addState.images.length ? 'Foto erkennen' : isUrl(v) ? 'Laden' : 'Übernehmen';
+    $('#add-go', sh.el).disabled = !v;
+    $('#add-go', sh.el).textContent = isUrl(v) ? 'Laden' : 'Übernehmen';
     ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, innerHeight * .4) + 'px';
   };
   ta.addEventListener('input', upd);
@@ -605,7 +598,7 @@ function openAdd(prefill = {}) {
   ta.addEventListener('blur', () => box.classList.remove('focus'));
   ta.addEventListener('paste', e => {
     const files = [...(e.clipboardData?.files || [])].filter(f => f.type.startsWith('image/'));
-    if (files.length) { e.preventDefault(); addImages(files); return; }
+    if (files.length) { e.preventDefault(); photoHint(); return; }
     const t = e.clipboardData?.getData('text') || '';
     if (isUrl(t) && !ta.value.trim()) { e.preventDefault(); ta.value = t.trim(); upd(); startImport({ text: t.trim() }); }
   });
@@ -615,41 +608,24 @@ function openAdd(prefill = {}) {
     ta.value = prefill.url || prefill.text;
     upd();
     startImport({ text: ta.value });
-  } else if (prefill.files) addImages(prefill.files);
+  } else if (prefill.files) photoHint();
   else if (matchMedia('(hover: hover)').matches) setTimeout(() => ta.focus(), 350);
   return sh;
 }
-async function addImages(files) {
-  const sh = topSheet();
-  if (!sh || sh.kind !== 'add') return;
-  for (const f of [...files].slice(0, 4 - addState.images.length)) {
-    try { addState.images.push(await shrink(f, 1800, .85)); } catch { toast('Ein Bild konnte nicht gelesen werden'); }
-  }
-  const th = $('#add-thumbs', sh.el);
-  th.hidden = !addState.images.length;
-  th.innerHTML = addState.images.map((d, i) => `<div class="th"><img src="${d}" alt=""><button data-act="addRmImg" data-i="${i}" aria-label="Entfernen">${I('x')}</button></div>`).join('');
-  $('#add-in', sh.el).placeholder = addState.images.length ? 'Optional: Hinweis dazu, z. B. „Nur das untere Rezept“' : $('#add-in', sh.el).placeholder;
-  sh.upd();
-  if (!S.ai?.ready && addState.images.length) noAiForPhotos();
-}
-function noAiForPhotos() {
+function photoHint() {
   alertBox({
-    title: 'Fotos brauchen die KI-Erkennung',
-    text: 'Sie ist auf diesem Server noch nicht eingerichtet. Ohne KI klappt es so: Foto in der Fotos-App öffnen, lange auf den Text drücken → „Alles auswählen“ → „Kopieren“ und dann hier einfügen.',
-    buttons: [{ label: 'Später', value: 0 }, { label: 'KI einrichten', value: 1 }],
-  }).then(v => { if (v === 1) openAiSetup(); });
+    title: 'Rezept aus einem Foto',
+    text: 'Das iPhone kann Text in Fotos lesen: Foto in der Fotos-App öffnen, lange auf den Text drücken → „Alles auswählen“ → „Kopieren“. Dann hier auf „Einfügen“ tippen, Löffele sortiert Zutaten und Schritte.\n\nAuf Android geht das genauso mit Google Lens („Text kopieren“).',
+  });
 }
 async function startImport({ text = '' } = {}) {
   const sh = topSheet();
   if (!sh || sh.kind !== 'add') return;
-  const images = [...addState.images];
   const url = isUrl(text) ? text.trim() : '';
-  if (images.length && !S.ai?.ready) return noAiForPhotos();
   const body = $('#add-body', sh.el);
   const kids = [...body.children];
-  const msgs = images.length ? ['Die KI liest das Rezept …', 'Das dauert meist 10–30 Sekunden.']
-    : url ? [`Lade ${esc(domain(url.startsWith('http') ? url : 'https://' + url)) || 'Webseite'} …`, 'Zutaten, Schritte und Foto werden übernommen.']
-      : S.ai?.ready ? ['Die KI sortiert den Text …', 'Einen Moment.'] : ['Text wird aufgeteilt …', ''];
+  const msgs = url ? [`Lade ${esc(domain(url.startsWith('http') ? url : 'https://' + url)) || 'Webseite'} …`, 'Zutaten, Schritte und Foto werden übernommen.']
+    : ['Text wird aufgeteilt …', ''];
   kids.forEach(k => { k.hidden = true; });
   const work = document.createElement('div');
   work.className = 'working';
@@ -657,17 +633,15 @@ async function startImport({ text = '' } = {}) {
   body.append(work);
   try {
     let r;
-    if (images.length) r = await http('/api/import/ai', { images, text });
-    else if (url) r = await http('/api/import/url', { url });
-    else r = await http('/api/import/text', { text, ai: !!S.ai?.ready });
+    if (url) r = await http('/api/import/url', { url });
+    else r = await http('/api/import/text', { text });
     if (!sheets.includes(sh)) return;
     sh.close();
-    const fromPhoto = images.length ? images : null;
-    openEditor(r.draft, { imported: images.length ? 'photo' : url ? 'url' : 'text', aiImages: fromPhoto });
+    openEditor(r.draft, { imported: url ? 'url' : 'text' });
   } catch (e) {
     if (!sheets.includes(sh)) return;
     work.remove();
-    kids.forEach(k => { k.hidden = k.id === 'add-thumbs' ? !addState.images.length : false; });
+    kids.forEach(k => { k.hidden = false; });
     const tip = url ? 'Tipp: Öffne die Seite, markiere das Rezept, kopiere es und füg den Text hier ein.' : '';
     alertBox({ title: 'Das hat nicht geklappt', text: e.message + (tip ? '\n\n' + tip : '') });
   }
@@ -684,7 +658,7 @@ async function pasteFromClipboard() {
         if (it_img) imgs.push(new File([await it.getType(it_img)], 'bild', { type: it_img }));
         else if (it.types.includes('text/plain') && !text) text = await (await it.getType('text/plain')).text();
       }
-      if (imgs.length) { await addImages(imgs); if (S.ai?.ready) startImport({ text: '' }); return; }
+      if (imgs.length && !text) return photoHint();
       if (text) return useText(sh, text);
     }
     const text = await navigator.clipboard.readText();
@@ -718,7 +692,7 @@ async function shrink(file, max = 1600, q = .85) {
 const uploadPhoto = async dataUrl => (await http('/api/photo', { data: dataUrl })).id;
 
 // ---------------------------------------------------------------- Editor
-function openEditor(draft = {}, { id = '', imported = '', aiImages = null, copyOf = '' } = {}) {
+function openEditor(draft = {}, { id = '', imported = '', copyOf = '' } = {}) {
   const d = { title: '', description: '', ingredients: '', steps: '', notes: '', source: '', servings: 0, yield: '', prep: 0, cook: 0, total: 0, tags: [], photos: [], category: '', oven_temp: 0, oven_mode: '', oven_rack: '', ...draft };
   const st = { photos: [...d.photos], tags: [...d.tags], category: d.category || '' };
   const dup = !id ? S.recipes.find(r => (d.source && r.source && r.source.replace(/[?#].*$/, '') === d.source.replace(/[?#].*$/, '')) || (d.title && fold(r.title) === fold(d.title))) : null;
@@ -727,7 +701,7 @@ function openEditor(draft = {}, { id = '', imported = '', aiImages = null, copyO
     left: '<button class="nbtn text" data-act="edCancel" style="color:var(--accent)">Abbrechen</button>',
     right: '<button class="nbtn text" data-act="edSave" style="color:var(--accent);font-weight:600">Sichern</button>',
   }) + `<div class="sh-body ed">
-    ${imported ? `<div class="banner">${I('check')}<span>${imported === 'url' ? 'Von der Webseite übernommen.' : imported === 'photo' ? 'Vom Foto gelesen.' : 'Aus dem Text erkannt.'} Schau kurz drüber und tipp auf <b>Sichern</b>.</span></div>` : ''}
+    ${imported ? `<div class="banner">${I('check')}<span>${imported === 'url' ? 'Von der Webseite übernommen.' : 'Aus dem Text erkannt.'} Schau kurz drüber und tipp auf <b>Sichern</b>.</span></div>` : ''}
     ${dup ? `<div class="banner warn">${I('warn')}<span>Das gibt es vielleicht schon: <a href="#/r/${dup.id}" data-act="edGoto">${esc(dup.title)}</a> von ${esc(dup.by === ME ? 'dir' : dup.by)}.</span></div>` : ''}
     <div class="ed-photos" id="ed-photos"></div>
     <input class="ed-title" id="ed-title" placeholder="Name des Rezepts" value="${esc(d.title)}" autocapitalize="words">
@@ -769,8 +743,7 @@ function openEditor(draft = {}, { id = '', imported = '', aiImages = null, copyO
   $$('textarea', el).forEach(ta => { ta.addEventListener('input', () => auto(ta)); setTimeout(() => auto(ta), 50); });
   const drawPhotos = () => {
     $('#ed-photos', el).innerHTML = st.photos.map((p, i) => `<div class="p"><img src="${photoUrl(p)}" alt="" data-act="edCover" data-i="${i}">${i === 0 ? '<span class="cover">Titelbild</span>' : ''}<button class="x" data-act="edRmPhoto" data-i="${i}" aria-label="Foto entfernen">${I('x')}</button></div>`).join('')
-      + `<button class="add" data-act="edAddPhoto">${I('camera')}Foto</button>`
-      + (aiImages && !st.photos.length ? `<button class="add" data-act="edUseScan">${I('photo')}Gescanntes<br>Foto nutzen</button>` : '');
+      + `<button class="add" data-act="edAddPhoto">${I('camera')}Foto</button>`;
   };
   const drawTags = () => {
     $('#ed-tags', el).innerHTML = st.tags.map((t, i) => `<span class="tag">${esc(t)}<button data-act="edRmTag" data-i="${i}" aria-label="Entfernen">${I('x')}</button></span>`).join('')
@@ -798,7 +771,7 @@ function openEditor(draft = {}, { id = '', imported = '', aiImages = null, copyO
     sh.close();
   };
   sh.ed = {
-    st, drawPhotos, drawTags, addTag, aiImages,
+    st, drawPhotos, drawTags, addTag,
     async save() {
       const data = collect();
       if (!data.title.trim()) { $('#ed-title', el).focus(); toast('Bitte gib dem Rezept einen Namen'); return; }
@@ -1047,7 +1020,7 @@ function viewWelcome() {
     <p class="w-tag">Backrezepte für Familie und Freunde</p>
     ${n || p ? `<p class="w-count">${p} ${p === 1 ? 'Person' : 'Leute'} · ${n} ${n === 1 ? 'Rezept' : 'Rezepte'}</p>` : ''}
     <div class="w-feats">
-      <div class="w-feat"><span class="oi">${I('paste')}</span><div><b>Einfach einfügen</b><span>Link von Chefkoch &amp; Co., Text aus WhatsApp oder ein Foto von Omas Rezeptkarte.</span></div></div>
+      <div class="w-feat"><span class="oi">${I('paste')}</span><div><b>Einfach einfügen</b><span>Link von Chefkoch &amp; Co., Text aus WhatsApp oder E-Mail, Zutaten und Schritte sortiert Löffele selbst.</span></div></div>
       <div class="w-feat"><span class="oi">${I('whisk')}</span><div><b>Schritt für Schritt backen</b><span>Große Schritte, Timer per Tipp, Ofen-Angaben mit Umluft-Umrechnung.</span></div></div>
       <div class="w-feat"><span class="oi">${I('calendar')}</span><div><b>Zeitplan rückwärts</b><span>„Das Brot soll um 12 fertig sein“: Löffele sagt dir, wann du anfangen musst.</span></div></div>
       <div class="w-feat"><span class="oi">${I('people')}</span><div><b>Gemeinsam sammeln</b><span>Alle sehen alle Rezepte, Sammlungen wie „Weihnachten“, kein Konto nötig.</span></div></div>
@@ -1124,21 +1097,6 @@ function openShareSetup() {
       <a class="btn primary" href="${esc(bm)}" onclick="return false" draggable="true">${I('spoon')} In Löffele</a></div>
   </div>`, { full: true });
 }
-function openAiSetup() {
-  const ai = S.ai || {};
-  const sh = openSheet(sheetHead('KI-Erkennung') + `<div class="sh-body">
-    <div style="display:grid;place-items:center;margin:4px 0 10px"><span class="oi" style="width:64px;height:64px;border-radius:18px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#6F6577,#9A6A42)">${I('sparkle')}</span></div>
-    <p class="sh-sub">Claude liest Fotos von Backbüchern, handgeschriebenen Rezeptkarten und Screenshots und sortiert unordentlichen Text in Zutaten und Schritte.</p>
-    <div class="banner ${ai.ready ? '' : 'warn'}">${I(ai.ready ? 'check' : 'info')}<span>${ai.ready ? (ai.from_env ? 'Eingeschaltet. Der Schlüssel kommt aus der Server-Konfiguration.' : 'Eingeschaltet.') : esc(ai.reason || 'Aus')}</span></div>
-    ${ai.from_env ? '' : `<div class="list-h">API-Schlüssel</div>
-    <div class="list"><label class="row plain">${I('key')}<input class="left" id="ai-key" type="password" placeholder="${ai.ready ? '••••••••  (gespeichert)' : 'sk-ant-…'}" autocomplete="off" spellcheck="false" style="flex:1;border:0;outline:0;background:none"></label></div>
-    <div class="list-foot" style="margin:6px 32px 0;font-size:13px;color:var(--label2);line-height:1.4">Den Schlüssel bekommst du unter <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>. Er bleibt auf deinem Server und wird nie an die Handys geschickt. Ein Foto-Rezept kostet etwa 2–5 Cent.</div>
-    <div class="sh-pad" style="margin-top:14px;display:flex;gap:10px">${ai.ready ? '<button class="btn" style="flex:1;color:var(--red)" data-act="aiRemove">Entfernen</button>' : ''}<button class="btn primary" style="flex:2" data-act="aiSave">Speichern</button></div>`}
-    <div class="list-h">Ohne KI</div>
-    <div class="list" style="padding:12px 16px"><p style="margin:0;line-height:1.45">Links von Rezeptseiten und eingefügter Text klappen auch ohne KI. Für Fotos: in der Fotos-App lange auf den Text drücken → „Alles auswählen“ → „Kopieren“, dann in Löffele einfügen.</p></div>
-  </div>`, { full: false });
-  return sh;
-}
 function openPeople() {
   const count = p => S.recipes.filter(r => r.by === p).length;
   openSheet(sheetHead('Wer ist dabei') + `<div class="sh-body"><div class="list">${S.people.map(p => `<div class="row">${avatar(p, 's')}<span class="grow"><span class="t">${esc(p)}${p === ME ? ' (du)' : ''}</span></span><span class="v">${count(p)} Rezepte</span></div>`).join('')}</div>
@@ -1192,9 +1150,8 @@ const ACT = {
   add: () => openAdd(),
   pasteClip: () => pasteFromClipboard(),
   addGo: () => { const sh = topSheet(); startImport({ text: $('#add-in', sh.el).value.trim() }); },
-  addPhotos: () => { const f = $('#file-photo'); f.dataset.for = 'add'; f.removeAttribute('capture'); f.click(); },
+  photoHint: () => photoHint(),
   addManual: () => { topSheet()?.close(); openEditor({}); },
-  addRmImg: el => { addState.images.splice(+el.dataset.i, 1); const sh = topSheet(); const th = $('#add-thumbs', sh.el); th.hidden = !addState.images.length; th.innerHTML = addState.images.map((d, i) => `<div class="th"><img src="${d}" alt=""><button data-act="addRmImg" data-i="${i}">${I('x')}</button></div>`).join(''); sh.upd(); },
   filter: el => { UI.filter = el.dataset.f; if (el.dataset.go) location.hash = '#/'; render(); },
   ovenSwap: el => { UI.ovenAlt = UI.ovenAlt || {}; UI.ovenAlt[el.dataset.id] = !UI.ovenAlt[el.dataset.id]; const o = $('.oven'); if (o) o.outerHTML = ovenHtml(recipe(el.dataset.id)); haptic(); },
   edCat: el => { const st = topSheet().ed.st; st.category = st.category === el.dataset.k ? '' : el.dataset.k; $$('#ed-cat .chip').forEach(c => c.classList.toggle('on', c.dataset.k === st.category)); },
@@ -1281,12 +1238,6 @@ const ACT = {
   edSave: () => topSheet().ed.save(),
   edGoto: (el, e) => { e.preventDefault(); const sh = topSheet(); sh.close(); location.hash = el.getAttribute('href'); },
   edAddPhoto: () => { const f = $('#file-photo'); f.dataset.for = 'editor'; f.click(); },
-  edUseScan: async el => {
-    const ed = topSheet().ed;
-    el.disabled = true;
-    try { ed.st.photos.push(await uploadPhoto(ed.aiImages[0])); ed.aiImages = null; } catch (e) { toast(e.message); }
-    ed.drawPhotos();
-  },
   edRmPhoto: el => { const ed = topSheet().ed; ed.st.photos.splice(+el.dataset.i, 1); ed.drawPhotos(); },
   edCover: el => { const ed = topSheet().ed, i = +el.dataset.i; if (!i) return; ed.st.photos.unshift(...ed.st.photos.splice(i, 1)); ed.drawPhotos(); toast('Als Titelbild gesetzt'); },
   edRmTag: el => { const ed = topSheet().ed; ed.st.tags.splice(+el.dataset.i, 1); ed.drawTags(); },
@@ -1309,14 +1260,6 @@ const ACT = {
   copyLink: async () => { try { await navigator.clipboard.writeText(LS.get('lf-base', '') || location.origin); toast('Link kopiert'); } catch { toast('Kopieren nicht möglich'); } },
   saveBase: () => { const v = $('#base-url').value.trim().replace(/\/+$/, ''); if (v && !/^https?:\/\//.test(v)) return toast('Bitte mit http:// oder https:// beginnen'); LS.set('lf-base', v); topSheet().close(); openInvite(); },
   shareSetup: () => openShareSetup(),
-  aiSetup: () => openAiSetup(),
-  aiSave: async () => {
-    const k = $('#ai-key').value.trim();
-    if (!k) return toast('Bitte den Schlüssel einfügen');
-    await act('settings', { ai_key: k });
-    topSheet().close(); toast('KI-Erkennung eingeschaltet');
-  },
-  aiRemove: async () => { if (!(await confirmBox('Schlüssel entfernen?', 'Die KI-Erkennung ist danach aus.', 'Entfernen'))) return; await act('settings', { ai_key: '' }); topSheet().close(); },
   trash: () => openTrash(),
   restore: async el => { await act('trash/restore', { tid: el.dataset.tid }, 'Zurückgeholt'); topSheet().close(); openTrash(); },
   backups: () => openBackups(),
@@ -1356,7 +1299,7 @@ $('#file-photo').addEventListener('change', async e => {
   const files = [...e.target.files];
   e.target.value = '';
   if (!files.length) return;
-  if (e.target.dataset.for === 'add') return addImages(files);
+  if (e.target.dataset.for === 'add') return photoHint();
   const sh = topSheet();
   if (sh?.kind !== 'editor') return;
   toast('Foto wird hochgeladen …');
@@ -1375,7 +1318,7 @@ document.addEventListener('paste', e => {
   if (topSheet() && topSheet().kind !== 'add') return;
   e.preventDefault();
   const sh = openAdd();
-  if (files.length) addImages(files); else useText(sh, text);
+  if (files.length && !text.trim()) photoHint(); else useText(sh, text);
 });
 let dragDepth = 0;
 const hasPayload = e => [...(e.dataTransfer?.types || [])].some(t => t === 'Files' || t === 'text/uri-list' || t === 'text/plain');
@@ -1393,7 +1336,7 @@ addEventListener('drop', e => {
   if (topSheet() && topSheet().kind !== 'add') return;
   const sh = openAdd();
   const first = (text || '').split('\n').find(l => l.trim() && !l.startsWith('#')) || '';
-  if (files.length) addImages(files); else if (text) useText(sh, isUrl(first) ? first : text);
+  if (text) useText(sh, isUrl(first) ? first : text); else if (files.length) photoHint();
 });
 addEventListener('keydown', e => {
   if (e.key === 'Escape' && topSheet() && !topSheet().locked) { const s = topSheet(); s.tryClose ? s.tryClose() : s.close(); }

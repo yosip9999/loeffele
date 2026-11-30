@@ -2,17 +2,15 @@
 
 - Webseiten: strukturierte Rezeptdaten (schema.org/Recipe als JSON-LD), wie sie Chefkoch, Lecker,
   Eat Smarter, Kitchen Stories, BBC Good Food und fast alle Food-Blogs (WordPress-Plugins) mitliefern.
-  Fehlen sie und ist ein KI-Schlüssel da, liest die KI den Seitentext.
+  Fehlen sie, wird der Seitentext nach denselben Regeln wie eingefügter Text aufgeteilt.
 - Text: Regeln für deutsch- und englischsprachige Rezepte (Zutaten-/Zubereitungsblöcke, Mengen, Nummerierung).
-- Fotos und Text per KI: Claude über das Paket „anthropic“ (optional).
 
 Ergebnis ist immer ein Entwurf im Format der App; gespeichert wird erst, wenn die Person ihn prüft.
 """
-import gzip, html, ipaddress, json, os, re, socket, urllib.error, urllib.parse, urllib.request, zlib
+import gzip, html, ipaddress, json, re, socket, urllib.error, urllib.parse, urllib.request, zlib
 
 UA = ('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 '
       '(KHTML, like Gecko) Version/18.0 Safari/605.1.15')
-AI_MODEL = os.environ.get('AI_MODEL', 'claude-opus-5-5')
 
 
 class ImportProblem(Exception):
@@ -318,7 +316,7 @@ def download_image(url):
     return raw if image_kind(raw) else None
 
 
-def from_url(url, ai_key=''):
+def from_url(url):
     url = url.strip()
     m = re.search(r'https?://\S+', url)
     if m:
@@ -334,14 +332,10 @@ def from_url(url, ai_key=''):
         draft['source'] = url
         return baking(draft), download_image(img or og_image(page, final))
     text = page_text(page)
-    if ai_key:
-        d = from_ai(ai_key, text=text[:80000], hint=f'Der Text stammt von der Webseite {final}.')
-        d['source'] = url
-        return baking(d), download_image(og_image(page, final))
     d = from_text(text)
     if not d['ingredients']:
-        raise ImportProblem('Auf dieser Seite habe ich kein Rezept gefunden. Kopier den Rezepttext und füg ihn ein, '
-                            'oder hinterleg einen KI-Schlüssel, dann klappt es auch mit solchen Seiten.')
+        raise ImportProblem('Auf dieser Seite habe ich kein Rezept gefunden. Kopier einfach den Rezepttext '
+                            'von der Seite und füg ihn hier ein.')
     d['source'] = url
     t = re.search(r'<title[^>]*>(.*?)</title>', page, re.S | re.I)
     if t:
@@ -472,129 +466,3 @@ def from_text(text):
     d['notes'] = '\n'.join(notes)
     d['description'] = ' '.join(desc)[:2000]
     return baking(d)
-
-
-# ---------------------------------------------------------------- KI (Claude)
-def ai_available():
-    try:
-        import anthropic  # noqa: F401
-        return True
-    except ImportError:
-        return False
-
-
-SECTION = {
-    'type': 'object',
-    'properties': {
-        'heading': {'type': 'string', 'description': 'Zwischenüberschrift wie „Für den Teig“, sonst leer'},
-        'lines': {'type': 'array', 'items': {'type': 'string'}},
-    },
-    'required': ['heading', 'lines'], 'additionalProperties': False,
-}
-SCHEMA = {
-    'type': 'object',
-    'properties': {
-        'found': {'type': 'boolean', 'description': 'false, wenn im Material kein Rezept steht'},
-        'title': {'type': 'string'},
-        'description': {'type': 'string', 'description': 'Ein, zwei Sätze Einleitung, falls vorhanden, sonst leer'},
-        'servings': {'type': 'integer', 'description': 'Anzahl Portionen/Personen, 0 wenn unbekannt'},
-        'yield_unit': {'type': 'string', 'description': 'Nur wenn es keine Portionen sind, z. B. „Stück“ oder „Kuchen“; sonst leer'},
-        'prep_minutes': {'type': 'integer'}, 'cook_minutes': {'type': 'integer'}, 'total_minutes': {'type': 'integer'},
-        'ingredients': {'type': 'array', 'items': SECTION},
-        'steps': {'type': 'array', 'items': SECTION},
-        'notes': {'type': 'string', 'description': 'Tipps, Varianten, Hinweise aus der Vorlage, sonst leer'},
-        'tags': {'type': 'array', 'items': {'type': 'string'}, 'description': 'Bis zu 4 kurze Schlagwörter, z. B. „Hefeteig“, „Sauerteig“, „Weihnachten“, „Vegan“'},
-        'category': {'type': 'string', 'enum': ['kuchen', 'brot', 'kleingebaeck', 'herzhaft', ''],
-                     'description': 'kuchen = Kuchen & Torten, brot = Brot & Brötchen, kleingebaeck = Plätzchen, Muffins, Brezeln & Co., herzhaft = Quiche, Pizza, Flammkuchen & Co., leer = sonstiges'},
-        'oven_temp': {'type': 'integer', 'description': 'Backtemperatur in °C, 0 wenn nicht angegeben'},
-        'oven_mode': {'type': 'string', 'enum': ['ou', 'umluft', 'unterhitze', 'oberhitze', ''], 'description': 'ou = Ober-/Unterhitze'},
-        'oven_rack': {'type': 'string', 'enum': ['unten', 'mitte', 'oben', ''], 'description': 'Einschubhöhe, leer wenn nicht angegeben'},
-    },
-    'required': ['found', 'title', 'description', 'servings', 'yield_unit', 'prep_minutes', 'cook_minutes',
-                 'total_minutes', 'ingredients', 'steps', 'notes', 'tags', 'category', 'oven_temp', 'oven_mode', 'oven_rack'],
-    'additionalProperties': False,
-}
-SYSTEM = """Du überträgst Rezepte aus Fotos (Backbuchseiten, handgeschriebene Karten, Screenshots) oder Text in eine Back-App für Kuchen, Brot, Plätzchen und Herzhaftes.
-
-- Übernimm das Rezept vollständig und getreu. Erfinde nichts dazu: keine Zutaten, Mengen, Zeiten oder Schritte, die nicht in der Vorlage stehen. Unbekannte Zahlen sind 0.
-- Schreib auf Deutsch. Ist die Vorlage in einer anderen Sprache, übersetze sie und rechne amerikanische Maße (cups, oz, °F) in g, ml und °C um.
-- Eine Zutat pro Zeile, Menge zuerst: „200 g Mehl“, „1 EL Olivenöl“, „1 Prise Salz“. Brüche als 1/2, 1/4. Übliche Abkürzungen: g, kg, ml, l, EL, TL, Msp., Pck.
-- Ein Arbeitsschritt pro Eintrag, ohne Nummerierung, in ganzen Sätzen. Zusammengehörende Sätze bleiben in einem Schritt.
-- Hat die Vorlage Abschnitte (z. B. „Für den Teig“, „Für die Füllung“), nutz sie als heading; sonst eine einzige Gruppe mit leerem heading.
-- Bei Handschrift: Lies sorgfältig; nur wenn ein Wort wirklich nicht lesbar ist, schreib [?].
-- Ofen: Backtemperatur, Heizart und Einschubhöhe in die eigenen Felder übernehmen, aber auch im jeweiligen Schritt stehen lassen. Gibt es mehrere Temperaturen, nimm die Hauptbacktemperatur.
-- Geh-, Ruhe- und Backzeiten im Schritt als Zahl mit Einheit schreiben, z. B. „60 Minuten gehen lassen“, damit die App daraus Timer macht.
-- Steht kein Rezept im Material, setz found auf false."""
-
-
-def _sections(groups):
-    out = []
-    for g in groups or []:
-        if g.get('heading', '').strip():
-            out.append('# ' + g['heading'].strip())
-        out += [l.strip() for l in g.get('lines', []) if l.strip()]
-    return '\n'.join(out)
-
-
-def from_ai(key, images=(), text='', hint=''):
-    try:
-        import anthropic
-    except ImportError:
-        raise ImportProblem('Die KI-Erkennung ist auf diesem Server nicht installiert (Paket „anthropic“ fehlt)')
-    content = []
-    for raw in images:
-        kind = image_kind(raw)
-        if not kind:
-            raise ImportProblem('Ein Bild ist kein JPEG, PNG oder WebP')
-        import base64
-        content.append({'type': 'image', 'source': {'type': 'base64', 'media_type': {'jpg': 'image/jpeg'}.get(kind, f'image/{kind}'),
-                                                     'data': base64.standard_b64encode(raw).decode()}})
-    ask = 'Übertrag das Rezept in die App.'
-    if images and len(images) > 1:
-        ask += f' Die {len(images)} Bilder sind aufeinanderfolgende Seiten desselben Rezepts.'
-    if hint:
-        ask += ' ' + hint
-    if text.strip():
-        ask += '\n\n<vorlage>\n' + text.strip() + '\n</vorlage>'
-    content.append({'type': 'text', 'text': ask})
-    client = anthropic.Anthropic(api_key=key, timeout=120, max_retries=2)
-    try:
-        resp = client.beta.messages.create(
-            model=AI_MODEL, max_tokens=16000, system=SYSTEM,
-            messages=[{'role': 'user', 'content': content}],
-            output_config={'format': {'type': 'json_schema', 'schema': SCHEMA}},
-            betas=['server-side-fallback-2026-07-01'], fallbacks='default',
-        )
-    except anthropic.AuthenticationError:
-        raise ImportProblem('Der KI-Schlüssel ist ungültig. Bitte unter Mehr → KI-Erkennung prüfen.')
-    except anthropic.PermissionDeniedError:
-        raise ImportProblem('Der KI-Schlüssel hat keine Berechtigung für dieses Modell')
-    except anthropic.RateLimitError:
-        raise ImportProblem('Die KI ist gerade ausgelastet oder das Guthaben ist aufgebraucht. Versuch es gleich noch einmal.')
-    except anthropic.BadRequestError as e:
-        msg = str(getattr(e, 'message', e))
-        if 'credit' in msg.lower():
-            raise ImportProblem('Das KI-Guthaben ist aufgebraucht (console.anthropic.com → Billing)')
-        raise ImportProblem('Die KI konnte die Anfrage nicht verarbeiten: ' + msg[:200])
-    except anthropic.APIConnectionError:
-        raise ImportProblem('Die KI ist nicht erreichbar. Hat der Server Internet?')
-    except anthropic.APIStatusError as e:
-        raise ImportProblem(f'Die KI meldet einen Fehler ({e.status_code}). Versuch es gleich noch einmal.')
-    if resp.stop_reason == 'refusal':
-        raise ImportProblem('Die KI hat dieses Material abgelehnt')
-    if resp.stop_reason == 'max_tokens':
-        raise ImportProblem('Das Rezept ist zu lang für die KI-Erkennung')
-    txt = next((b.text for b in resp.content if b.type == 'text'), '')
-    try:
-        r = json.loads(txt)
-    except json.JSONDecodeError:
-        raise ImportProblem('Die KI-Antwort war unvollständig. Versuch es noch einmal.')
-    if not r.get('found') or not (r.get('ingredients') or r.get('steps')):
-        raise ImportProblem('Darin habe ich kein Rezept gefunden')
-    return empty_draft(
-        title=r['title'][:160], description=r['description'][:2000],
-        ingredients=_sections(r['ingredients']), steps=_sections(r['steps']), notes=r['notes'],
-        servings=max(0, r['servings']), prep=max(0, r['prep_minutes']), cook=max(0, r['cook_minutes']),
-        total=max(0, r['total_minutes']), tags=[t for t in r['tags'] if t][:6],
-        category=r['category'], oven_temp=max(0, min(r['oven_temp'], 320)), oven_mode=r['oven_mode'], oven_rack=r['oven_rack'],
-        **{'yield': r['yield_unit'][:40]})
