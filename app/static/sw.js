@@ -1,5 +1,5 @@
 /* Löffele Service Worker: App-Shell und Fotos offline, immer zuerst Netz (damit Updates sofort ankommen). */
-const CACHE = 'loeffele-v1';
+const CACHE = 'loeffele-v2';
 const SHELL = ['/', '/app.css', '/app.js', '/vendor/qrcode.js', '/manifest.webmanifest', '/icons/icon.svg', '/apple-touch-icon.png', '/icons/icon-192.png', '/icons/icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

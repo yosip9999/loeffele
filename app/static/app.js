@@ -48,6 +48,15 @@ const P = {
   warn: '<path d="M12 4.5 3.5 19h17z"/><path d="M12 10v4M12 16.8v.2"/>',
   pot: '<path d="M4 10h16v6.5A3.5 3.5 0 0 1 16.5 20h-9A3.5 3.5 0 0 1 4 16.5zM2.5 10h19M9 6.5c0-1 .8-2 2-2h2c1.2 0 2 1 2 2V10H9z"/>',
   spoon: '<ellipse cx="8.2" cy="8.2" rx="3.2" ry="5.6" transform="rotate(-45 8.2 8.2)"/><path d="M11.4 12.4l6.6 7a1.4 1.4 0 0 0 2-2l-7-6.6"/>',
+  cake: '<path d="M4 20h16M5 20v-6.5h14V20M5 15.8c2 1.2 3.5 1.2 4.7 0s2.7-1.2 4.6 0 3.4 1.2 4.7 0"/><path d="M8 13.5V11M12 13.5V11M16 13.5V11M8 8.6c-.7-.8 0-1.6 0-2.4M12 8.6c-.7-.8 0-1.6 0-2.4M16 8.6c-.7-.8 0-1.6 0-2.4"/>',
+  bread: '<path d="M4.5 11.5C3.3 10.6 3 9.6 3 8.8 3 6.6 6.8 5 12 5s9 1.6 9 3.8c0 .8-.3 1.8-1.5 2.7V18a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 18z"/><path d="M9 9.2l1.5 2.2M13 9.2l1.5 2.2"/>',
+  cookie: '<circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="9.5" r=".9" class="dot"/><circle cx="14.5" cy="8.5" r=".9" class="dot"/><circle cx="15" cy="14.2" r=".9" class="dot"/><circle cx="9.5" cy="15" r=".9" class="dot"/><circle cx="12.2" cy="12" r=".6" class="dot"/>',
+  pizza: '<path d="M12 21 3.5 6.5C8.8 3.3 15.2 3.3 20.5 6.5z"/><path d="M5.2 9.3c4.3-2.3 9.3-2.3 13.6 0"/><circle cx="11" cy="11.8" r="1.2"/><circle cx="14" cy="14.6" r="1"/>',
+  flame: '<path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.4 2.3-5.4 3.6-7.6.4 1.6 1.3 2.6 2.3 3.1C11.3 7 12.6 4.6 14.6 3c-.2 2.8 1.2 4.6 2.5 6.2 1 1.3 1.9 2.8 1.9 5.4 0 3.8-2.9 6.4-7 6.4z"/><path d="M12 21c-1.7 0-2.8-1.1-2.8-2.7 0-1.8 1.6-2.7 2.3-4.3.9 1.1 3.3 2.2 3.3 4.3 0 1.6-1.1 2.7-2.8 2.7z"/>',
+  calendar: '<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
+  bell: '<path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 2h-14zM10 20.5a2 2 0 0 0 4 0"/>',
+  swap: '<path d="M7 7.5h12M15.5 4 19 7.5 15.5 11M17 16.5H5M8.5 13 5 16.5 8.5 20"/>',
+  whisk: '<path d="M12 14.5C7.6 12.2 8 3.5 12 3.5s4.4 8.7 0 11"/><path d="M12 14.5c-1.4-2-1.3-10.3 0-10.5s1.4 8.5 0 10.5M12 14.5V4"/><path d="M12 14.7V20" stroke-width="2.6"/>',
   book: '<path d="M5 4.5h11a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3z"/><path d="M5 16.5a3 3 0 0 1 3-3h11M9 8.5h6"/>',
   search: '<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/>',
   sort: '<path d="M7 4.5v15M3.5 16 7 19.5 10.5 16M17 19.5v-15M13.5 8 17 4.5 20.5 8"/>',
@@ -57,6 +66,18 @@ const P = {
   user: '<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.8-3.8 3.8-6 7.5-6s6.7 2.2 7.5 6"/>',
 };
 const I = (n, cls = '') => `<svg viewBox="0 0 24 24"${cls ? ` class="${cls}"` : ''} aria-hidden="true">${P[n] || ''}</svg>`;
+
+// ---------------------------------------------------------------- Backen
+const CATS = [['kuchen', 'Kuchen & Torten'], ['brot', 'Brot & Brötchen'], ['kleingebaeck', 'Plätzchen & Co.'], ['herzhaft', 'Herzhaftes']];
+const catName = k => (CATS.find(c => c[0] === k) || [])[1] || '';
+const MODES = { ou: 'Ober-/Unterhitze', umluft: 'Umluft', unterhitze: 'Unterhitze', oberhitze: 'Oberhitze' };
+const RACKS = { unten: 'unten', mitte: 'Mitte', oben: 'oben' };
+function ovenAlt(r) {
+  if (!r.oven_temp) return null;
+  if (r.oven_mode === 'ou') return [r.oven_temp - 20, 'umluft'];
+  if (r.oven_mode === 'umluft') return [r.oven_temp + 20, 'ou'];
+  return null;
+}
 
 // ---------------------------------------------------------------- Zustand & Server
 let S = LS.get('lf-state', null) || { rev: 0, people: [], recipes: [], collections: [], favorites: {}, trash: [], ai: { ready: false } };
@@ -101,7 +122,7 @@ const myFavs = () => S.favorites?.[ME] || [];
 const isFav = id => myFavs().includes(id);
 const photoUrl = id => `/api/photo/${id}`;
 const hue = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
-const grad = s => { const h = hue(s); return `linear-gradient(135deg, hsl(${h} 70% 62%), hsl(${(h + 40) % 360} 75% 52%))`; };
+const grad = s => { const h = hue(s); return `linear-gradient(135deg, hsl(${(h % 50) + 15} 22% 66%), hsl(${(h % 50) + 20} 20% 46%))`; };
 const avatar = (name, cls = '') => `<span class="avatar ${cls}" style="background:${grad(name)}">${esc((name || '?').trim()[0]?.toUpperCase() || '?')}</span>`;
 const domain = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
 const isUrl = s => /^\s*(https?:\/\/|www\.)\S+\s*$/i.test(s) || (/^\s*[\w-]+(\.[\w-]+)+\/\S*\s*$/.test(s) && !/\s/.test(s.trim()));
@@ -113,6 +134,7 @@ function fmtMin(m) {
   const h = Math.floor(m / 60), r = m % 60;
   return r ? `${h} Std. ${r} Min.` : `${h} Std.`;
 }
+const fmtShort = m => m < 60 ? `${m} Min.` : m % 60 ? `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')} Std.` : `${m / 60} Std.`;
 const totalMin = r => r.total || (r.prep + r.cook) || 0;
 function ago(iso) {
   const d = (Date.now() - new Date(iso)) / 864e5;
@@ -121,8 +143,9 @@ function ago(iso) {
   if (d < 7) return `vor ${Math.floor(d)} Tagen`;
   return new Date(iso).toLocaleDateString('de-DE', { day: 'numeric', month: 'short', year: d > 300 ? 'numeric' : undefined });
 }
-function noImg(r, big) {
-  return `<div class="noimg" style="background:${grad(r.title)}">${big ? I('pot') : esc(r.title.trim()[0]?.toUpperCase() || '')}</div>`;
+const CAT_ICON = { kuchen: 'cake', brot: 'bread', kleingebaeck: 'cookie', herzhaft: 'pizza' };
+function noImg(r) {
+  return `<div class="noimg c-${r.category || 'x'}">${I(CAT_ICON[r.category] || 'whisk')}</div>`;
 }
 function cover(r) { return r.photos?.[0] ? `<img src="${photoUrl(r.photos[0])}" alt="" loading="lazy" decoding="async">` : noImg(r); }
 
@@ -344,7 +367,7 @@ addEventListener('hashchange', () => { const r = parseRoute(); UI.pushed = depth
 
 // ---------------------------------------------------------------- Ansicht: Rezepte
 function recipeCard(r, opts = {}) {
-  const meta = [fmtMin(totalMin(r)), r.by === ME ? 'von dir' : r.by].filter(Boolean).join(' · ');
+  const meta = [r.oven_temp ? `${r.oven_temp} °C` : '', fmtMin(totalMin(r)), r.by === ME ? 'von dir' : r.by].filter(Boolean).join(' · ');
   return `<a class="card" href="#/r/${r.id}" data-from="${opts.from || 'rezepte'}"><div class="ph">${cover(r)}${isFav(r.id) ? `<span class="fav">${I('heartF')}</span>` : ''}</div>
     <h3>${opts.mark ? opts.mark(r.title) : esc(r.title)}</h3><div class="meta">${esc(meta)}</div></a>`;
 }
@@ -364,14 +387,16 @@ function viewRecipes(main) {
   let list = S.recipes;
   if (f === 'fav') list = list.filter(r => isFav(r.id));
   else if (f === 'mine') list = list.filter(r => r.by === ME);
+  else if (f.startsWith('cat:')) list = list.filter(r => r.category === f.slice(4));
   else if (f.startsWith('tag:')) list = list.filter(r => r.tags.includes(f.slice(4)));
   list = sortRecipes(list);
   const people = new Set(S.recipes.map(r => r.by)).size;
-  const chips = [['alle', 'Alle'], ['fav', 'Favoriten', 'heart'], ['mine', 'Von mir']].concat(topTags(8).map(t => ['tag:' + t, t]));
+  const usedCats = CATS.filter(([k]) => S.recipes.some(r => r.category === k));
+  const chips = [['alle', 'Alle']].concat(usedCats.map(([k, l]) => ['cat:' + k, l]), [['fav', 'Favoriten', 'heart'], ['mine', 'Von mir']], topTags(5).map(t => ['tag:' + t, t]));
   if (!S.recipes.length) {
     main.innerHTML = `<div class="large"><div><h1>Rezepte</h1></div></div>
-      <div class="empty-state"><div class="big">${I('spoon')}</div><h2>Noch keine Rezepte</h2>
-      <p>Füg einen Link von Chefkoch &amp; Co. ein, fotografier Omas Rezeptkarte oder kopier einen Text aus WhatsApp.</p>
+      <div class="empty-state"><div class="big">${I('whisk')}</div><h2>Noch keine Backrezepte</h2>
+      <p>Füg einen Link von Chefkoch &amp; Co. ein, fotografier Omas Rezeptkarte oder kopier ein Rezept aus WhatsApp.</p>
       <button class="btn primary" data-act="add">${I('plus')} Erstes Rezept einfügen</button></div>`;
     return;
   }
@@ -401,22 +426,23 @@ function viewRecipe(main, { id }) {
   const ings = lines(r.ingredients), steps = lines(r.steps);
   const seg = UI.seg[r.id] || 'ing';
   const facts = [];
-  if (r.prep) facts.push([fmtMin(r.prep), 'Vorbereitung']);
-  if (r.cook) facts.push([fmtMin(r.cook), 'Kochen/Backen']);
-  if (totalMin(r) && (r.prep && r.cook ? r.total : !(r.prep || r.cook))) facts.push([fmtMin(totalMin(r)), 'Gesamt']);
+  if (r.prep) facts.push([fmtShort(r.prep), 'Arbeitszeit']);
+  if (r.cook) facts.push([fmtShort(r.cook), 'Backzeit']);
+  if (totalMin(r) && (r.prep && r.cook ? r.total : !(r.prep || r.cook))) facts.push([fmtShort(totalMin(r)), 'Gesamt']);
   if (base) facts.push([String(base), r.yield || (base === 1 ? 'Portion' : 'Portionen')]);
   const photos = r.photos.length ? r.photos : [];
   let n = 0;
   main.innerHTML = `
     <div class="hero">${photos.length > 1 ? `<div class="hero-scroll">${photos.map(p => `<img src="${photoUrl(p)}" alt="">`).join('')}</div><div class="dots">${photos.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>`
-      : photos.length ? `<img src="${photoUrl(photos[0])}" alt="">` : noImg(r, true)}</div>
+      : photos.length ? `<img src="${photoUrl(photos[0])}" alt="">` : noImg(r)}</div>
     <div class="sheetbody">
       <div class="r-head"><h1>${esc(r.title)}</h1>
-        <div class="r-by">${r.by === ME ? 'Von dir' : 'Von ' + esc(r.by)}${r.source ? ` · ${/^https?:/.test(r.source) ? `<a href="${esc(r.source)}" target="_blank" rel="noopener noreferrer">${esc(domain(r.source))}</a>` : esc(r.source)}` : ''}</div>
+        <div class="r-by">${r.category ? `<button class="cat-pill" data-act="filter" data-f="cat:${r.category}" data-go="1">${esc(catName(r.category))}</button>` : ''}${r.by === ME ? 'Von dir' : 'Von ' + esc(r.by)}${r.source ? ` · ${/^https?:/.test(r.source) ? `<a href="${esc(r.source)}" target="_blank" rel="noopener noreferrer">${esc(domain(r.source))}</a>` : esc(r.source)}` : ''}</div>
         ${r.description ? `<p class="r-desc">${esc(r.description)}</p>` : ''}</div>
+      ${ovenHtml(r)}
       ${facts.length ? `<div class="facts">${facts.map(([b, s]) => `<div class="fact"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('')}</div>` : ''}
       ${r.tags.length ? `<div class="r-tags">${r.tags.map(t => `<button class="tag" data-act="tagFilter" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : ''}
-      ${steps.length ? `<button class="cook-btn" data-act="cook" data-id="${r.id}">${I('pot')} Jetzt kochen</button>` : ''}
+      ${steps.length ? `<div class="cook-row"><button class="cook-btn" data-act="cook" data-id="${r.id}">${I('whisk')} Jetzt backen</button><button class="plan-btn" data-act="plan" data-id="${r.id}" aria-label="Zeitplan">${I('calendar')}<span>Zeitplan</span></button></div>` : ''}
       <div class="seg ${seg === 'steps' ? 'right' : ''}"><span class="knob"></span><button data-act="seg" data-id="${r.id}" data-v="ing">Zutaten</button><button data-act="seg" data-id="${r.id}" data-v="steps">Zubereitung</button></div>
       <div class="cols ${seg === 'steps' ? 'show-steps' : 'show-ing'}">
         <section class="ing-col">
@@ -440,6 +466,14 @@ function viewRecipe(main, { id }) {
     </div>`;
   const hs = $('.hero-scroll', main);
   if (hs) hs.addEventListener('scroll', () => { const i = Math.round(hs.scrollLeft / hs.clientWidth); $$('.hero .dots i', main).forEach((d, k) => d.classList.toggle('on', k === i)); }, { passive: true });
+}
+function ovenHtml(r) {
+  if (!r.oven_temp && !r.oven_mode) return '';
+  const alt = ovenAlt(r), useAlt = alt && UI.ovenAlt?.[r.id];
+  const t = useAlt ? alt[0] : r.oven_temp, m = useAlt ? alt[1] : r.oven_mode;
+  return `<div class="oven"><span class="oi">${I('flame')}</span><div class="grow"><b>${t ? t + ' °C' : 'Backofen'}</b>
+    <span>${esc([MODES[m], r.oven_rack ? 'Einschub ' + RACKS[r.oven_rack] : ''].filter(Boolean).join(' · ') || 'vorheizen')}${useAlt ? ' · umgerechnet' : ''}</span></div>
+    ${alt ? `<button class="swap" data-act="ovenSwap" data-id="${r.id}">${I('swap')}${useAlt ? esc(MODES[r.oven_mode]) : esc(MODES[alt[1]])}</button>` : ''}</div>`;
 }
 const colsOf = id => S.collections.filter(c => c.recipes.includes(id));
 
@@ -520,19 +554,19 @@ function viewMore(main) {
     <div class="me-card">${avatar(ME)}<div class="grow" style="flex:1"><b>${esc(ME)}</b><span>${mine} ${mine === 1 ? 'Rezept' : 'Rezepte'} eingestellt</span></div><button class="btn" style="height:36px;padding:0 14px;font-size:15px" data-act="rename">Ändern</button></div>
     <div class="list-h">Miteinander</div>
     <div class="list">
-      <button class="row" data-act="invite"><span class="ico" style="background:#34C759">${I('qr')}</span><span class="grow"><span class="t">Leute einladen</span><span class="s">QR-Code oder Link, ohne Konto und Passwort</span></span>${I('chev', 'chev')}</button>
-      <button class="row" data-act="peopleList"><span class="ico" style="background:#5856D6">${I('people')}</span><span class="grow"><span class="t">Wer ist dabei</span></span><span class="v">${S.people.length}</span>${I('chev', 'chev')}</button>
+      <button class="row" data-act="invite"><span class="ico" style="background:#7A8B6F">${I('qr')}</span><span class="grow"><span class="t">Leute einladen</span><span class="s">QR-Code oder Link, ohne Konto und Passwort</span></span>${I('chev', 'chev')}</button>
+      <button class="row" data-act="peopleList"><span class="ico" style="background:#6F6A80">${I('people')}</span><span class="grow"><span class="t">Wer ist dabei</span></span><span class="v">${S.people.length}</span>${I('chev', 'chev')}</button>
     </div>
     <div class="list-h">Rezepte einfügen</div>
     <div class="list">
-      <button class="row" data-act="shareSetup"><span class="ico" style="background:#007AFF">${I('share')}</span><span class="grow"><span class="t">Aus Safari, Chrome &amp; Co. teilen</span><span class="s">Kurzbefehl fürs iPhone, Lesezeichen für den Computer</span></span>${I('chev', 'chev')}</button>
-      <button class="row" data-act="aiSetup"><span class="ico" style="background:linear-gradient(120deg,#7B61FF,#E5533A)">${I('sparkle')}</span><span class="grow"><span class="t">KI-Erkennung</span><span class="s">Fotos von Kochbüchern und Rezeptkarten lesen</span></span><span class="v">${ai.ready ? 'An' : 'Aus'}</span>${I('chev', 'chev')}</button>
+      <button class="row" data-act="shareSetup"><span class="ico" style="background:#5E7487">${I('share')}</span><span class="grow"><span class="t">Aus Safari, Chrome &amp; Co. teilen</span><span class="s">Kurzbefehl fürs iPhone, Lesezeichen für den Computer</span></span>${I('chev', 'chev')}</button>
+      <button class="row" data-act="aiSetup"><span class="ico" style="background:linear-gradient(120deg,#6F6577,#9A6A42)">${I('sparkle')}</span><span class="grow"><span class="t">KI-Erkennung</span><span class="s">Fotos von Backbüchern und Rezeptkarten lesen</span></span><span class="v">${ai.ready ? 'An' : 'Aus'}</span>${I('chev', 'chev')}</button>
     </div>
     <div class="list-h">Daten</div>
     <div class="list">
-      <button class="row" data-act="trash"><span class="ico" style="background:#8E8E93">${I('trash')}</span><span class="grow"><span class="t">Papierkorb</span></span><span class="v">${S.trash.length || ''}</span>${I('chev', 'chev')}</button>
-      <button class="row" data-act="backups"><span class="ico" style="background:#FF9500">${I('restore')}</span><span class="grow"><span class="t">Sicherungen</span><span class="s">Der Server sichert automatisch</span></span>${I('chev', 'chev')}</button>
-      <a class="row" href="/api/export" download><span class="ico" style="background:#30B0C7">${I('download')}</span><span class="grow"><span class="t">Alles exportieren</span><span class="s">Alle Rezepte als JSON-Datei</span></span></a>
+      <button class="row" data-act="trash"><span class="ico" style="background:#8A8580">${I('trash')}</span><span class="grow"><span class="t">Papierkorb</span></span><span class="v">${S.trash.length || ''}</span>${I('chev', 'chev')}</button>
+      <button class="row" data-act="backups"><span class="ico" style="background:#A27C5B">${I('restore')}</span><span class="grow"><span class="t">Sicherungen</span><span class="s">Der Server sichert automatisch</span></span>${I('chev', 'chev')}</button>
+      <a class="row" href="/api/export" download><span class="ico" style="background:#5F8582">${I('download')}</span><span class="grow"><span class="t">Alles exportieren</span><span class="s">Alle Rezepte als JSON-Datei</span></span></a>
     </div>
     <p class="r-foot">Löffele ${esc(S.version_app || '')} · selbst gehostet · <a href="https://github.com/yosip9999/loeffele" target="_blank" rel="noopener">GitHub</a></p>`;
 }
@@ -553,8 +587,8 @@ function openAdd(prefill = {}) {
       <button class="btn primary" id="add-go" data-act="addGo" disabled>Übernehmen</button></div>
     </div>
     <div class="opts">
-      <button class="opt" data-act="addPhotos"><span class="oi" style="background:linear-gradient(135deg,#7B61FF,#C86DD7)">${I('camera')}</span><b>Foto${ai ? ' <span class="ai-badge">KI</span>' : ''}</b><span>Kochbuch, Rezeptkarte, Screenshot</span></button>
-      <button class="opt" data-act="addManual"><span class="oi" style="background:linear-gradient(135deg,#FF9500,#FF5E3A)">${I('pencil')}</span><b>Selbst schreiben</b><span>Leeres Rezept anlegen</span></button>
+      <button class="opt" data-act="addPhotos"><span class="oi" style="background:linear-gradient(135deg,#6F6577,#8F7F98)">${I('camera')}</span><b>Foto${ai ? ' <span class="ai-badge">KI</span>' : ''}</b><span>Backbuch, Rezeptkarte, Screenshot</span></button>
+      <button class="opt" data-act="addManual"><span class="oi" style="background:linear-gradient(135deg,#B08560,#86624A)">${I('pencil')}</span><b>Selbst schreiben</b><span>Leeres Rezept anlegen</span></button>
     </div>
     <div class="list" style="margin-top:14px"><button class="row plain" data-act="shareSetup"><span class="grow"><span class="t" style="font-size:15px">Direkt aus Safari oder Chrome teilen</span><span class="s">So landet ein Rezept mit zwei Tipps in Löffele</span></span>${I('chev', 'chev')}</button></div>
   </div>`, { full: false });
@@ -685,8 +719,8 @@ const uploadPhoto = async dataUrl => (await http('/api/photo', { data: dataUrl }
 
 // ---------------------------------------------------------------- Editor
 function openEditor(draft = {}, { id = '', imported = '', aiImages = null, copyOf = '' } = {}) {
-  const d = { title: '', description: '', ingredients: '', steps: '', notes: '', source: '', servings: 0, yield: '', prep: 0, cook: 0, total: 0, tags: [], photos: [], ...draft };
-  const st = { photos: [...d.photos], tags: [...d.tags] };
+  const d = { title: '', description: '', ingredients: '', steps: '', notes: '', source: '', servings: 0, yield: '', prep: 0, cook: 0, total: 0, tags: [], photos: [], category: '', oven_temp: 0, oven_mode: '', oven_rack: '', ...draft };
+  const st = { photos: [...d.photos], tags: [...d.tags], category: d.category || '' };
   const dup = !id ? S.recipes.find(r => (d.source && r.source && r.source.replace(/[?#].*$/, '') === d.source.replace(/[?#].*$/, '')) || (d.title && fold(r.title) === fold(d.title))) : null;
   const sugg = topTags(14);
   const sh = openSheet(sheetHead(id ? 'Rezept bearbeiten' : 'Neues Rezept', {
@@ -697,19 +731,26 @@ function openEditor(draft = {}, { id = '', imported = '', aiImages = null, copyO
     ${dup ? `<div class="banner warn">${I('warn')}<span>Das gibt es vielleicht schon: <a href="#/r/${dup.id}" data-act="edGoto">${esc(dup.title)}</a> von ${esc(dup.by === ME ? 'dir' : dup.by)}.</span></div>` : ''}
     <div class="ed-photos" id="ed-photos"></div>
     <input class="ed-title" id="ed-title" placeholder="Name des Rezepts" value="${esc(d.title)}" autocapitalize="words">
+    <div class="chips" id="ed-cat" style="padding:10px 20px 0">${CATS.map(([k, l]) => `<button class="chip ${d.category === k ? 'on' : ''}" data-act="edCat" data-k="${k}">${esc(l)}</button>`).join('')}</div>
     <div class="list-h">Zutaten</div>
-    <div class="list"><textarea class="big" id="ed-ing" placeholder="200 g Mehl&#10;2 Eier&#10;1 Prise Salz&#10;# Für die Füllung&#10;…">${esc(d.ingredients)}</textarea></div>
+    <div class="list"><textarea class="big" id="ed-ing" placeholder="250 g Mehl (Type 405)&#10;125 g Butter, weich&#10;2 Eier&#10;# Für die Füllung&#10;…">${esc(d.ingredients)}</textarea></div>
     <div class="list-foot">Eine Zutat pro Zeile. Zwischenüberschriften mit # davor.</div>
     <div class="list-h">Zubereitung</div>
-    <div class="list"><textarea class="big" id="ed-steps" placeholder="Ofen auf 180 °C vorheizen.&#10;Mehl und Eier verrühren.&#10;…" style="min-height:190px">${esc(d.steps)}</textarea></div>
-    <div class="list-foot">Ein Schritt pro Zeile. Zeiten wie „20 Minuten“ werden beim Kochen zum Timer.</div>
+    <div class="list"><textarea class="big" id="ed-steps" placeholder="Backofen auf 180 °C Ober-/Unterhitze vorheizen.&#10;Butter und Zucker cremig rühren.&#10;Teig 60 Minuten gehen lassen.&#10;…" style="min-height:190px">${esc(d.steps)}</textarea></div>
+    <div class="list-foot">Ein Schritt pro Zeile. Zeiten wie „60 Minuten gehen lassen“ werden beim Backen zum Timer und landen im Zeitplan.</div>
+    <div class="list-h">Backofen</div>
+    <div class="list">
+      <label class="row plain"><span class="grow">Temperatur</span><input class="num" id="ed-temp" type="number" inputmode="numeric" min="0" max="320" value="${d.oven_temp || ''}" placeholder="–"><span class="v">°C</span></label>
+      <label class="row plain"><span class="grow">Heizart</span><select id="ed-mode"><option value="">–</option>${Object.entries(MODES).map(([k, l]) => `<option value="${k}" ${d.oven_mode === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      <label class="row plain"><span class="grow">Einschub</span><select id="ed-rack"><option value="">–</option>${Object.entries(RACKS).map(([k, l]) => `<option value="${k}" ${d.oven_rack === k ? 'selected' : ''}>${l[0].toUpperCase() + l.slice(1)}</option>`).join('')}</select></label>
+    </div>
     <div class="list-h">Angaben</div>
     <div class="list">
       <label class="row plain"><span class="grow">Portionen</span><input class="num" id="ed-serv" type="number" inputmode="numeric" min="0" max="999" value="${d.servings || ''}" placeholder="–"></label>
       <label class="row plain"><span class="grow">Einheit <span style="color:var(--label2);font-size:14px">(statt Portionen)</span></span><input id="ed-yield" value="${esc(d.yield)}" placeholder="z. B. Stück"></label>
-      <label class="row plain"><span class="grow">Vorbereitung</span><input class="num" id="ed-prep" type="number" inputmode="numeric" min="0" value="${d.prep || ''}" placeholder="–"><span class="v">Min.</span></label>
-      <label class="row plain"><span class="grow">Kochen / Backen</span><input class="num" id="ed-cook" type="number" inputmode="numeric" min="0" value="${d.cook || ''}" placeholder="–"><span class="v">Min.</span></label>
-      <label class="row plain"><span class="grow">Gesamtzeit</span><input class="num" id="ed-total" type="number" inputmode="numeric" min="0" value="${d.total || ''}" placeholder="–"><span class="v">Min.</span></label>
+      <label class="row plain"><span class="grow">Arbeitszeit</span><input class="num" id="ed-prep" type="number" inputmode="numeric" min="0" value="${d.prep || ''}" placeholder="–"><span class="v">Min.</span></label>
+      <label class="row plain"><span class="grow">Backzeit</span><input class="num" id="ed-cook" type="number" inputmode="numeric" min="0" value="${d.cook || ''}" placeholder="–"><span class="v">Min.</span></label>
+      <label class="row plain"><span class="grow">Gesamt <span style="color:var(--label2);font-size:14px">(mit Gehzeit)</span></span><input class="num" id="ed-total" type="number" inputmode="numeric" min="0" value="${d.total || ''}" placeholder="–"><span class="v">Min.</span></label>
     </div>
     <div class="list-h">Schlagwörter</div>
     <div class="list"><div class="tagin" id="ed-tags"></div></div>
@@ -717,7 +758,7 @@ function openEditor(draft = {}, { id = '', imported = '', aiImages = null, copyO
     <div class="list-h">Beschreibung</div>
     <div class="list"><textarea class="big small" id="ed-desc" placeholder="Ein, zwei Sätze zum Rezept (optional)">${esc(d.description)}</textarea></div>
     <div class="list-h">Notizen &amp; Tipps</div>
-    <div class="list"><textarea class="big small" id="ed-notes" placeholder="z. B. „Schmeckt am nächsten Tag noch besser“">${esc(d.notes)}</textarea></div>
+    <div class="list"><textarea class="big small" id="ed-notes" placeholder="z. B. „Bei uns 5 Minuten kürzer backen“">${esc(d.notes)}</textarea></div>
     <div class="list-h">Quelle</div>
     <div class="list"><label class="row plain"><input class="left" id="ed-src" value="${esc(d.source)}" placeholder="Link, Kochbuch oder „Oma Erna“"></label></div>
     ${id ? `<div class="list" style="margin-top:30px"><button class="row plain danger" data-act="edDelete" data-id="${id}" style="justify-content:center">Rezept löschen</button></div>` : ''}
@@ -733,7 +774,7 @@ function openEditor(draft = {}, { id = '', imported = '', aiImages = null, copyO
   };
   const drawTags = () => {
     $('#ed-tags', el).innerHTML = st.tags.map((t, i) => `<span class="tag">${esc(t)}<button data-act="edRmTag" data-i="${i}" aria-label="Entfernen">${I('x')}</button></span>`).join('')
-      + '<input id="ed-tagin" placeholder="z. B. Kuchen, Vegetarisch" enterkeyhint="done">';
+      + '<input id="ed-tagin" placeholder="z. B. Hefeteig, Weihnachten" enterkeyhint="done">';
     $('#ed-sugg', el).innerHTML = sugg.filter(t => !st.tags.includes(t)).slice(0, 10).map(t => `<button data-act="edAddTag" data-t="${esc(t)}">+ ${esc(t)}</button>`).join('');
     const ti = $('#ed-tagin', el);
     ti.addEventListener('keydown', e => {
@@ -748,7 +789,8 @@ function openEditor(draft = {}, { id = '', imported = '', aiImages = null, copyO
     id, copy_of: copyOf || undefined, title: $('#ed-title', el).value, ingredients: $('#ed-ing', el).value, steps: $('#ed-steps', el).value,
     description: $('#ed-desc', el).value, notes: $('#ed-notes', el).value, source: $('#ed-src', el).value,
     servings: $('#ed-serv', el).value, yield: $('#ed-yield', el).value, prep: $('#ed-prep', el).value, cook: $('#ed-cook', el).value,
-    total: $('#ed-total', el).value, tags: st.tags, photos: st.photos,
+    total: $('#ed-total', el).value, tags: st.tags, photos: st.photos, category: st.category,
+    oven_temp: $('#ed-temp', el).value, oven_mode: $('#ed-mode', el).value, oven_rack: $('#ed-rack', el).value,
   });
   const initial = JSON.stringify(collect());
   sh.tryClose = async () => {
@@ -832,9 +874,11 @@ function openCook(id) {
     <div class="cook-pages" id="cook-pages">${pages.map((p, i) => {
       const low = fold(p.s);
       const uses = keys.filter(([, k]) => k && low.includes(k)).map(([l]) => l);
-      return `<section class="cook-page"><div class="num">${p.head ? esc(p.head) + ' · ' : ''}Schritt ${i + 1}</div><div class="txt">${stepHtml(p.s, r.id, i)}</div>
+      const oven = r.oven_temp && /back|ofen|vorheiz|einschieb|einschieß/i.test(p.s)
+        ? `<div class="oven-pill">${I('flame')}${r.oven_temp} °C ${esc(MODES[r.oven_mode] || '')}${r.oven_rack ? ' · Einschub ' + RACKS[r.oven_rack] : ''}</div>` : '';
+      return `<section class="cook-page"><div class="num">${p.head ? esc(p.head) + ' · ' : ''}Schritt ${i + 1}</div>${oven}<div class="txt">${stepHtml(p.s, r.id, i)}</div>
         ${uses.length ? `<div class="uses">${uses.map(l => `<span>${ingHtml(l, f)}</span>`).join('')}</div>` : ''}</section>`;
-    }).join('')}<section class="cook-page done"><div class="big">🍽️</div><h2 style="font-size:30px;margin:12px 0 6px">Guten Appetit!</h2><p style="color:var(--label2);margin:0 0 24px">Lass es dir schmecken.</p>
+    }).join('')}<section class="cook-page done"><div class="big">🥨</div><h2 style="font-size:30px;margin:12px 0 6px">Fertig gebacken!</h2><p style="color:var(--label2);margin:0 0 24px">Lass es dir schmecken.</p>
       <button class="btn primary" data-act="cookClose">Fertig</button></section></div>
     <div class="cook-bot"><button class="btn sq" data-act="cookNav" data-d="-1" aria-label="Zurück">${I('back')}</button><button class="btn primary" data-act="cookNav" data-d="1" id="cook-next">Weiter</button></div>`;
   document.body.append(el);
@@ -873,18 +917,155 @@ function closeCook() {
   wake = null;
 }
 
+// ---------------------------------------------------------------- Zeitplan rückwärts
+function stepMinutes(text) {
+  let sum = 0;
+  for (const m of text.matchAll(TIME_RE)) {
+    const n = num(m[2] || m[1]), u = m[3].toLowerCase();
+    sum += /^(std|stunde|hour|hr)/.test(u) ? n * 60 : /^sek/.test(u) ? n / 60 : n;
+  }
+  return Math.round(sum);
+}
+const hhmm = d => d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+const dayTime = d => {
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const diff = Math.round((new Date(d).setHours(0, 0, 0, 0) - today) / 864e5);
+  const day = diff === 0 ? 'heute' : diff === 1 ? 'morgen' : diff === -1 ? 'gestern' : d.toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'numeric' });
+  return `${day}, ${hhmm(d)} Uhr`;
+};
+const localInput = d => { const z = new Date(d.getTime() - d.getTimezoneOffset() * 6e4); return z.toISOString().slice(0, 16); };
+function planOf(r) {
+  const steps = lines(r.steps).filter(l => !isHead(l));
+  const saved = LS.get('lf-plan-' + r.id, {});
+  const mins = steps.map((st, i) => saved.mins?.[i] ?? (stepMinutes(st) || 5));
+  const total = mins.reduce((a, b) => a + b, 0);
+  let target = saved.target ? new Date(saved.target) : null;
+  if (!target || target < new Date(Date.now() + total * 6e4)) {
+    target = new Date(Date.now() + total * 6e4);
+    target.setMinutes(Math.ceil(target.getMinutes() / 15) * 15, 0, 0);
+    // Nicht mitten in der Nacht fertig werden: dann lieber zum Frühstück
+    if (target.getHours() >= 22 || target.getHours() < 7) {
+      if (target.getHours() >= 22) target.setDate(target.getDate() + 1);
+      target.setHours(8, 0, 0, 0);
+    }
+  }
+  const times = [];
+  let t = target.getTime();
+  for (let i = steps.length - 1; i >= 0; i--) { t -= mins[i] * 6e4; times[i] = new Date(t); }
+  return { steps, mins, total, target, times };
+}
+function openPlan(id) {
+  const r = recipe(id);
+  const draw = () => {
+    const p = planOf(r);
+    return sheetHead('Zeitplan') + `<div class="sh-body">
+      <p class="sh-sub">Sag, wann ${esc(r.title)} fertig sein soll. Löffele rechnet rückwärts, wann du anfangen musst.</p>
+      <div class="list"><label class="row plain"><span class="grow"><b>Fertig</b></span><input type="datetime-local" id="plan-target" value="${localInput(p.target)}" class="dt"></label>
+        <div class="row plain"><span class="grow">Anfangen</span><b style="color:var(--accent)">${dayTime(p.times[0] || p.target)}</b></div>
+        <div class="row plain"><span class="grow">Dauer insgesamt</span><span class="v">${fmtMin(p.total)}</span></div></div>
+      <div class="list-h">Ablauf</div>
+      <ol class="timeline">${p.steps.map((st, i) => `<li><time>${hhmm(p.times[i])}</time><div class="grow"><p>${esc(st)}</p></div>
+        <label class="mins"><input type="number" inputmode="numeric" min="0" max="2880" data-i="${i}" value="${p.mins[i]}"><span>Min.</span></label></li>`).join('')}
+        <li class="end"><time>${hhmm(p.target)}</time><div class="grow"><p><b>Fertig!</b> 🎉</p></div></li></ol>
+      <div class="list-foot" style="margin:6px 32px 0">Minuten pro Schritt kannst du anpassen. Schritte ohne Zeitangabe zählen 5 Minuten.</div>
+      <div class="sh-pad" style="margin-top:16px;display:grid;gap:10px">
+        <button class="btn primary wide" data-act="planIcs" data-id="${r.id}">${I('calendar')} In den Kalender übernehmen</button>
+        <button class="btn wide" data-act="planRemind" data-id="${r.id}">${I('bell')} Erinnern, solange Löffele offen ist</button>
+      </div>
+      <p class="list-foot" style="margin:10px 32px 0;text-align:center">Der Kalender erinnert dich zuverlässig, auch wenn das Handy gesperrt ist.</p>
+    </div>`;
+  };
+  const sh = openSheet(draw(), { full: true });
+  sh.kind = 'plan';
+  const bind = () => {
+    $('#plan-target', sh.el).addEventListener('change', e => {
+      const v = e.target.value; if (!v) return;
+      const saved = LS.get('lf-plan-' + id, {}); saved.target = new Date(v).toISOString(); LS.set('lf-plan-' + id, saved); redraw();
+    });
+    $$('.mins input', sh.el).forEach(inp => inp.addEventListener('change', () => {
+      const saved = LS.get('lf-plan-' + id, {}); const p = planOf(r);
+      saved.mins = p.mins; saved.mins[+inp.dataset.i] = Math.max(0, parseInt(inp.value) || 0); saved.target = saved.target || p.target.toISOString();
+      LS.set('lf-plan-' + id, saved); redraw();
+    }));
+  };
+  const redraw = () => { const y = $('.sh-body', sh.el).scrollTop; $('.panel', sh.el).innerHTML = '<div class="grab"><i></i></div>' + draw(); $('.sh-body', sh.el).scrollTop = y; bind(); };
+  bind();
+}
+function icsText(r) {
+  const p = planOf(r);
+  const f = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const e = t => String(t).replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1').replace(/\n/g, '\\n');
+  const fold = l => { const out = []; while (l.length > 60) { out.push(l.slice(0, 60)); l = " " + l.slice(60); } out.push(l); return out.join('\r\n'); };
+  // Kurze Schritte ohne Wartezeit zu einem Block zusammenfassen
+  const blocks = [];
+  p.steps.forEach((st, i) => {
+    const b = blocks[blocks.length - 1];
+    if (b && p.mins[i] < 10 && b.short) { b.texts.push(st); b.end = new Date(p.times[i].getTime() + p.mins[i] * 6e4); b.n.push(i + 1); }
+    else blocks.push({ start: p.times[i], end: new Date(p.times[i].getTime() + p.mins[i] * 6e4), texts: [st], short: p.mins[i] < 10, n: [i + 1] });
+  });
+  const now = f(new Date());
+  const ev = blocks.map((b, k) => {
+    const label = b.n.length > 1 ? `Schritte ${b.n[0]}–${b.n[b.n.length - 1]}` : `Schritt ${b.n[0]}`;
+    const first = b.texts[0].length > 60 ? b.texts[0].slice(0, 57) + '…' : b.texts[0];
+    return ['BEGIN:VEVENT', `UID:${r.id}-${k}-${f(p.target)}@loeffele`, `DTSTAMP:${now}`, `DTSTART:${f(b.start)}`, `DTEND:${f(b.end > b.start ? b.end : new Date(b.start.getTime() + 6e4))}`,
+      `SUMMARY:${e(`🥄 ${r.title} – ${label}: ${first}`)}`, `DESCRIPTION:${e(b.texts.map((t, j) => `${b.n[j]}. ${t}`).join('\n'))}`,
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:PT0M', `DESCRIPTION:${e(r.title + ': ' + label)}`, 'END:VALARM', 'END:VEVENT'].map(fold).join('\r\n');
+  });
+  ev.push(['BEGIN:VEVENT', `UID:${r.id}-fertig-${f(p.target)}@loeffele`, `DTSTAMP:${now}`, `DTSTART:${f(p.target)}`, `DTEND:${f(new Date(p.target.getTime() + 6e4))}`,
+    `SUMMARY:${e(`🥄 ${r.title} ist fertig!`)}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:PT0M', 'DESCRIPTION:Fertig!', 'END:VALARM', 'END:VEVENT'].join('\r\n'));
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Loeffele//Backplan//DE', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', ...ev, 'END:VCALENDAR'].join('\r\n');
+}
+const planTimers = {};
+function remindPlan(r) {
+  (planTimers[r.id] || []).forEach(clearTimeout);
+  const p = planOf(r);
+  const notify = (title, body) => {
+    beep(); toast(`⏰ ${title}`);
+    try { if (Notification?.permission === 'granted') new Notification(title, { body, icon: '/icons/icon-192.png' }); } catch { }
+  };
+  planTimers[r.id] = p.steps.map((st, i) => {
+    const ms = p.times[i] - Date.now();
+    return ms > 0 && ms < 2 ** 31 ? setTimeout(() => notify(`${r.title}: Schritt ${i + 1}`, st), ms) : null;
+  }).filter(Boolean);
+  const end = p.target - Date.now();
+  if (end > 0) planTimers[r.id].push(setTimeout(() => notify(`${r.title} ist fertig!`, 'Guten Appetit!'), end));
+  return planTimers[r.id].length;
+}
+
 // ---------------------------------------------------------------- Weitere Sheets
+function viewWelcome() {
+  const main = $('#main');
+  setNav({});
+  $('#tabbar').classList.add('away');
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const android = /Android/.test(navigator.userAgent);
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const n = S.recipes.length, p = S.people.length;
+  main.innerHTML = `<section class="welcome">
+    <img class="w-logo" src="/icons/icon.svg" alt="" width="112" height="112">
+    <h1 class="w-word">Löffele</h1>
+    <p class="w-tag">Backrezepte für Familie und Freunde</p>
+    ${n || p ? `<p class="w-count">${p} ${p === 1 ? 'Person' : 'Leute'} · ${n} ${n === 1 ? 'Rezept' : 'Rezepte'}</p>` : ''}
+    <div class="w-feats">
+      <div class="w-feat"><span class="oi">${I('paste')}</span><div><b>Einfach einfügen</b><span>Link von Chefkoch &amp; Co., Text aus WhatsApp oder ein Foto von Omas Rezeptkarte.</span></div></div>
+      <div class="w-feat"><span class="oi">${I('whisk')}</span><div><b>Schritt für Schritt backen</b><span>Große Schritte, Timer per Tipp, Ofen-Angaben mit Umluft-Umrechnung.</span></div></div>
+      <div class="w-feat"><span class="oi">${I('calendar')}</span><div><b>Zeitplan rückwärts</b><span>„Das Brot soll um 12 fertig sein“: Löffele sagt dir, wann du anfangen musst.</span></div></div>
+      <div class="w-feat"><span class="oi">${I('people')}</span><div><b>Gemeinsam sammeln</b><span>Alle sehen alle Rezepte, Sammlungen wie „Weihnachten“, kein Konto nötig.</span></div></div>
+    </div>
+    <button class="btn primary wide w-go" data-act="welcomeGo">Los geht’s</button>
+    ${!standalone && (ios || android) ? `<div class="w-install">${I('share')}<span>${ios ? 'Tipp: Unten auf <b>Teilen</b> tippen und <b>Zum Home-Bildschirm</b> wählen, dann ist Löffele wie eine App auf deinem iPhone.' : 'Tipp: Im Chrome-Menü <b>App installieren</b> wählen, dann ist Löffele wie eine App auf deinem Handy und steht im Teilen-Menü.'}</span></div>` : ''}
+  </section>`;
+}
 function openOnboarding() {
   const people = S.people;
   const sh = openSheet(`<div class="sh-body" style="padding-top:20px">
-    <div style="display:grid;place-items:center;margin:10px 0 14px"><img src="/icons/icon.svg" width="84" height="84" alt="" style="border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.15)"></div>
-    <h2 class="sh-title">Willkommen bei Löffele</h2>
-    <p class="sh-sub">Gute Rezepte mit Familie und Freunden teilen. Kein Konto, kein Passwort, nur dein Name.</p>
+    <h2 class="sh-title">Wie heißt du?</h2>
+    <p class="sh-sub">Kein Konto, kein Passwort. Dein Name steht an deinen Rezepten.</p>
     ${people.length ? `<p class="sh-sub" style="margin-bottom:10px;font-weight:600;color:var(--label)">Bist du schon dabei?</p><div class="who">${people.map(p => `<button data-act="pickMe" data-n="${esc(p)}">${avatar(p, 's')}${esc(p)}</button>`).join('')}</div>
       <p class="sh-sub" style="margin:8px 28px 10px">Oder neu:</p>` : ''}
     <div class="sh-pad"><input class="field" id="me-name" placeholder="Dein Vorname" autocomplete="given-name" autocapitalize="words" enterkeyhint="go" maxlength="40"></div>
     <div class="sh-pad" style="margin-top:12px"><button class="btn primary wide" data-act="saveMe">Los geht’s</button></div>
-  </div>`, { locked: true });
+  </div>`);
   const inp = $('#me-name', sh.el);
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') $('[data-act="saveMe"]', sh.el).click(); });
   if (!people.length) setTimeout(() => inp.focus(), 400);
@@ -899,6 +1080,8 @@ async function setMe(name) {
     LS.set('lf-user', ME);
     await sync(true);
     topSheet()?.close();
+    lastHash = ''; UI.scroll = {};
+    window.scrollTo(0, 0);
     render();
     afterStart();
   } catch (e) { ME = ''; alertBox({ title: 'Hat nicht geklappt', text: e.message }); }
@@ -944,8 +1127,8 @@ function openShareSetup() {
 function openAiSetup() {
   const ai = S.ai || {};
   const sh = openSheet(sheetHead('KI-Erkennung') + `<div class="sh-body">
-    <div style="display:grid;place-items:center;margin:4px 0 10px"><span class="oi" style="width:64px;height:64px;border-radius:18px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#7B61FF,#E5533A)">${I('sparkle')}</span></div>
-    <p class="sh-sub">Claude liest Fotos von Kochbüchern, handgeschriebenen Rezeptkarten und Screenshots und sortiert unordentlichen Text in Zutaten und Schritte.</p>
+    <div style="display:grid;place-items:center;margin:4px 0 10px"><span class="oi" style="width:64px;height:64px;border-radius:18px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#6F6577,#9A6A42)">${I('sparkle')}</span></div>
+    <p class="sh-sub">Claude liest Fotos von Backbüchern, handgeschriebenen Rezeptkarten und Screenshots und sortiert unordentlichen Text in Zutaten und Schritte.</p>
     <div class="banner ${ai.ready ? '' : 'warn'}">${I(ai.ready ? 'check' : 'info')}<span>${ai.ready ? (ai.from_env ? 'Eingeschaltet. Der Schlüssel kommt aus der Server-Konfiguration.' : 'Eingeschaltet.') : esc(ai.reason || 'Aus')}</span></div>
     ${ai.from_env ? '' : `<div class="list-h">API-Schlüssel</div>
     <div class="list"><label class="row plain">${I('key')}<input class="left" id="ai-key" type="password" placeholder="${ai.ready ? '••••••••  (gespeichert)' : 'sk-ant-…'}" autocomplete="off" spellcheck="false" style="flex:1;border:0;outline:0;background:none"></label></div>
@@ -985,7 +1168,7 @@ async function openBackups() {
 function openCollectionPicker(rid) {
   const mine = S.collections.filter(c => c.by === ME);
   const draw = () => `${sheetHead('Zu Sammlung hinzufügen')}<div class="sh-body"><div class="list">
-    <button class="row" data-act="fav" data-id="${rid}" data-keep="1"><span class="ico" style="background:linear-gradient(135deg,#FF5E62,#FF9966)">${I('heartF')}</span><span class="grow">Meine Favoriten</span>${isFav(rid) ? `<span style="color:var(--accent)">${I('check')}</span>` : ''}</button>
+    <button class="row" data-act="fav" data-id="${rid}" data-keep="1"><span class="ico" style="background:linear-gradient(135deg,#B88A68,#7E5E48)">${I('heartF')}</span><span class="grow">Meine Favoriten</span>${isFav(rid) ? `<span style="color:var(--accent)">${I('check')}</span>` : ''}</button>
     ${mine.map(c => `<button class="row" data-act="colToggle" data-id="${c.id}" data-rid="${rid}"><span class="ico" style="background:${grad(c.name)}">${I('folder')}</span><span class="grow">${esc(c.name)}</span>${c.recipes.includes(rid) ? `<span style="color:var(--accent)">${I('check')}</span>` : ''}</button>`).join('')}
     <button class="row" data-act="newCollection" data-rid="${rid}"><span class="ico" style="background:var(--fill2);color:var(--accent)">${I('plus')}</span><span class="grow" style="color:var(--accent)">Neue Sammlung …</span></button>
   </div></div>`;
@@ -1012,7 +1195,25 @@ const ACT = {
   addPhotos: () => { const f = $('#file-photo'); f.dataset.for = 'add'; f.removeAttribute('capture'); f.click(); },
   addManual: () => { topSheet()?.close(); openEditor({}); },
   addRmImg: el => { addState.images.splice(+el.dataset.i, 1); const sh = topSheet(); const th = $('#add-thumbs', sh.el); th.hidden = !addState.images.length; th.innerHTML = addState.images.map((d, i) => `<div class="th"><img src="${d}" alt=""><button data-act="addRmImg" data-i="${i}">${I('x')}</button></div>`).join(''); sh.upd(); },
-  filter: el => { UI.filter = el.dataset.f; render(); },
+  filter: el => { UI.filter = el.dataset.f; if (el.dataset.go) location.hash = '#/'; render(); },
+  ovenSwap: el => { UI.ovenAlt = UI.ovenAlt || {}; UI.ovenAlt[el.dataset.id] = !UI.ovenAlt[el.dataset.id]; const o = $('.oven'); if (o) o.outerHTML = ovenHtml(recipe(el.dataset.id)); haptic(); },
+  edCat: el => { const st = topSheet().ed.st; st.category = st.category === el.dataset.k ? '' : el.dataset.k; $$('#ed-cat .chip').forEach(c => c.classList.toggle('on', c.dataset.k === st.category)); },
+  plan: el => openPlan(el.dataset.id),
+  planIcs: el => {
+    const r = recipe(el.dataset.id);
+    const url = URL.createObjectURL(new Blob([icsText(r)], { type: 'text/calendar;charset=utf-8' }));
+    const a = Object.assign(document.createElement('a'), { href: url, download: `Backplan ${r.title}.ics` });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    toast('Kalender-Datei erstellt: öffnen und „Alle hinzufügen“');
+  },
+  planRemind: async el => {
+    const r = recipe(el.dataset.id);
+    try { if (window.Notification && Notification.permission === 'default') await Notification.requestPermission(); } catch { }
+    try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume?.(); } catch { }
+    const n = remindPlan(r);
+    toast(n ? `${n} Erinnerungen aktiv, solange Löffele offen ist` : 'Alle Zeitpunkte liegen schon in der Vergangenheit');
+  },
   tagFilter: el => { UI.filter = 'tag:' + el.dataset.t; location.hash = '#/'; render(); },
   searchTag: el => { UI.search = el.dataset.t; render(); },
   clearSearch: () => { UI.search = ''; render(); $('#q')?.focus(); },
@@ -1092,6 +1293,7 @@ const ACT = {
   edAddTag: el => topSheet().ed.addTag(el.dataset.t),
   edDelete: async el => { const r = recipe(el.dataset.id); topSheet().close(); deleteRecipe(r); },
   pickMe: el => setMe(el.dataset.n),
+  welcomeGo: () => openOnboarding(),
   saveMe: () => setMe($('#me-name').value),
   rename: () => openRename(),
   saveRename: async () => {
@@ -1100,7 +1302,7 @@ const ACT = {
     const r = await act('rename', { name: n });
     ME = r.name; LS.set('lf-user', ME); topSheet().close(); render(); toast('Name geändert');
   },
-  switchMe: () => { topSheet().close(); ME = ''; LS.set('lf-user', ''); openOnboarding(); },
+  switchMe: () => { topSheet().close(); ME = ''; LS.set('lf-user', ''); viewWelcome(); },
   invite: () => openInvite(),
   peopleList: () => openPeople(),
   shareLink: () => navigator.share?.({ title: 'Löffele', text: 'Unsere Rezepte:', url: LS.get('lf-base', '') || location.origin }).catch(() => { }),
@@ -1218,7 +1420,7 @@ async function boot() {
   await sync(true);
   if (!ME || !S.people.includes(ME)) {
     if (ME && S.rev) { try { await http('/api/person', { name: ME }); await sync(true); } catch { ME = ''; } }
-    if (!ME) { $('#main').innerHTML = ''; openOnboarding(); return; }
+    if (!ME) { viewWelcome(); return; }
   }
   render();
   afterStart();

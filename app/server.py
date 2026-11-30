@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Löffele – Rezepte im Bekanntenkreis teilen.
+"""Löffele – Backrezepte im Bekanntenkreis teilen.
 
 Python-Standardbibliothek; nur die KI-Erkennung nutzt zusätzlich das Paket „anthropic“ (optional).
 Daten liegen als JSON in DATA_DIR, Fotos daneben in DATA_DIR/photos.
@@ -17,7 +17,7 @@ from pathlib import Path
 
 import importer
 
-VERSION = '1.0.0'
+VERSION = '1.1.0'
 BASE = Path(__file__).resolve().parent
 STATIC = BASE / 'static'
 DATA_DIR = Path(os.environ.get('DATA_DIR', BASE.parent / 'data')).resolve()
@@ -28,6 +28,9 @@ BACKUP_KEEP = int(os.environ.get('BACKUP_KEEP', '60'))
 BACKUP_INTERVAL = 600
 TRASH_DAYS = 30
 ID_RE = re.compile(r'^[0-9a-f]{16}$')
+CATEGORIES = ('kuchen', 'brot', 'kleingebaeck', 'herzhaft')
+OVEN_MODES = ('ou', 'umluft', 'unterhitze', 'oberhitze')
+RACKS = ('unten', 'mitte', 'oben')
 PHOTO_TYPES = {'jpg': 'image/jpeg', 'png': 'image/png', 'webp': 'image/webp'}
 LOCK = threading.RLock()
 DB = None
@@ -214,6 +217,10 @@ def recipe_fields(q):
         'servings': servings, 'yield': clean(q.get('yield'), 40),
         'prep': minutes(q.get('prep')), 'cook': minutes(q.get('cook')), 'total': minutes(q.get('total')),
         'tags': tags, 'photos': photos,
+        'category': q.get('category') if q.get('category') in CATEGORIES else '',
+        'oven_temp': max(0, min(minutes(q.get('oven_temp')), 320)),
+        'oven_mode': q.get('oven_mode') if q.get('oven_mode') in OVEN_MODES else '',
+        'oven_rack': q.get('oven_rack') if q.get('oven_rack') in RACKS else '',
     }
 
 

@@ -21,8 +21,61 @@ class ImportProblem(Exception):
 
 def empty_draft(**kw):
     d = {'title': '', 'description': '', 'ingredients': '', 'steps': '', 'notes': '', 'source': '',
-         'servings': 0, 'yield': '', 'prep': 0, 'cook': 0, 'total': 0, 'tags': [], 'photos': []}
+         'servings': 0, 'yield': '', 'prep': 0, 'cook': 0, 'total': 0, 'tags': [], 'photos': [],
+         'category': '', 'oven_temp': 0, 'oven_mode': '', 'oven_rack': ''}
     d.update(kw)
+    return d
+
+
+# ---------------------------------------------------------------- Backen: Ofen & Kategorie
+OVEN_RE = re.compile(r'(\d{3})\s*(?:-|–|bis)?\s*(?:\d{3})?\s*(?:°|grad)\s*c?\s*(?:\(|,)?\s*'
+                     r'(umluft|heißluft|heissluft|ober-?\s*(?:/|und|u\.)\s*unterhitze|o\s*/\s*u(?:-hitze)?|unterhitze|oberhitze|fan|conventional)?', re.I)
+RACK_RE = re.compile(r'(unter(?:st)?e[nr]?|mittler(?:e[nrs]?)?|ober(?:st)?e[nr]?)\s+(?:schiene|einschub|ebene|rille)|(?:schiene|einschub)\s*:?\s*(unten|mitte|oben)', re.I)
+CAT_WORDS = [
+    ('herzhaft', r'quiche|pizza|flammkuchen|zwiebelkuchen|tarte flambée|lauchkuchen|spinatkuchen|börek|empanada|calzone|pide|herzhaft'),
+    ('kleingebaeck', r'plätzchen|kekse?\b|cookies?|muffins?|cupcakes?|brezeln?|makronen|vanillekipferl|spritzgebäck|lebkuchen|scones|brownies?|cantuccini|zimtschnecken|franzbrötchen|berliner|krapfen|waffeln|hörnchen|croissants?'),
+    ('brot', r'brot\b|brote\b|brötchen|semmeln?|weckle|baguette|ciabatta|focaccia|sauerteig|vollkornbrot|bauernbrot|toastbrot|bagels?|laugen|dinkelbrot|roggen'),
+    ('kuchen', r'kuchen|torte|cheesecake|käsekuchen|gugelhupf|biskuit|tarte|strudel|hefezopf|stollen|rolle\b|crumble|schnitte'),
+]
+
+
+def oven_from(text):
+    """Temperatur, Heizart und Einschubhöhe aus Rezepttext lesen (erste plausible Angabe)."""
+    out = {}
+    for m in OVEN_RE.finditer(text or ''):
+        t = int(m.group(1))
+        if 100 <= t <= 300:
+            out['oven_temp'] = t
+            mode = (m.group(2) or '').lower()
+            if mode:
+                out['oven_mode'] = ('umluft' if re.match(r'umluft|hei|fan', mode) else 'unterhitze' if mode.startswith('unter')
+                                    else 'oberhitze' if mode.startswith('oberhitze') else 'ou')
+            break
+    if 'oven_mode' not in out and re.search(r'umluft|heißluft', text or '', re.I) and 'oven_temp' in out:
+        out['oven_mode'] = 'umluft'
+    elif 'oven_mode' not in out and re.search(r'ober-?\s*(/|und)\s*unterhitze|o/u', text or '', re.I) and 'oven_temp' in out:
+        out['oven_mode'] = 'ou'
+    r = RACK_RE.search(text or '')
+    if r:
+        w = (r.group(1) or r.group(2)).lower()
+        out['oven_rack'] = 'unten' if w.startswith('unt') else 'oben' if w.startswith('ob') else 'mitte'
+    return out
+
+
+def guess_category(*texts):
+    t = ' '.join(texts).lower()
+    for cat, rx in CAT_WORDS:
+        if re.search(rx, t):
+            return cat
+    return ''
+
+
+def baking(d):
+    """Entwurf um Ofen-Angaben und Kategorie ergänzen, wo sie noch fehlen."""
+    for k, v in oven_from(d.get('steps', '') + '\n' + d.get('notes', '')).items():
+        d[k] = d.get(k) or v
+    if not d.get('category'):
+        d['category'] = guess_category(d.get('title', ''), ' '.join(d.get('tags', [])))
     return d
 
 
@@ -279,12 +332,12 @@ def from_url(url, ai_key=''):
     draft, img = from_jsonld(page, final)
     if draft and (draft['ingredients'] or draft['steps']):
         draft['source'] = url
-        return draft, download_image(img or og_image(page, final))
+        return baking(draft), download_image(img or og_image(page, final))
     text = page_text(page)
     if ai_key:
         d = from_ai(ai_key, text=text[:80000], hint=f'Der Text stammt von der Webseite {final}.')
         d['source'] = url
-        return d, download_image(og_image(page, final))
+        return baking(d), download_image(og_image(page, final))
     d = from_text(text)
     if not d['ingredients']:
         raise ImportProblem('Auf dieser Seite habe ich kein Rezept gefunden. Kopier den Rezepttext und füg ihn ein, '
@@ -418,7 +471,7 @@ def from_text(text):
     d['steps'] = '\n'.join(s for s in steps if s)
     d['notes'] = '\n'.join(notes)
     d['description'] = ' '.join(desc)[:2000]
-    return d
+    return baking(d)
 
 
 # ---------------------------------------------------------------- KI (Claude)
@@ -450,13 +503,18 @@ SCHEMA = {
         'ingredients': {'type': 'array', 'items': SECTION},
         'steps': {'type': 'array', 'items': SECTION},
         'notes': {'type': 'string', 'description': 'Tipps, Varianten, Hinweise aus der Vorlage, sonst leer'},
-        'tags': {'type': 'array', 'items': {'type': 'string'}, 'description': 'Bis zu 4 kurze Schlagwörter, z. B. „Vegetarisch“, „Kuchen“, „Schnell“'},
+        'tags': {'type': 'array', 'items': {'type': 'string'}, 'description': 'Bis zu 4 kurze Schlagwörter, z. B. „Hefeteig“, „Sauerteig“, „Weihnachten“, „Vegan“'},
+        'category': {'type': 'string', 'enum': ['kuchen', 'brot', 'kleingebaeck', 'herzhaft', ''],
+                     'description': 'kuchen = Kuchen & Torten, brot = Brot & Brötchen, kleingebaeck = Plätzchen, Muffins, Brezeln & Co., herzhaft = Quiche, Pizza, Flammkuchen & Co., leer = sonstiges'},
+        'oven_temp': {'type': 'integer', 'description': 'Backtemperatur in °C, 0 wenn nicht angegeben'},
+        'oven_mode': {'type': 'string', 'enum': ['ou', 'umluft', 'unterhitze', 'oberhitze', ''], 'description': 'ou = Ober-/Unterhitze'},
+        'oven_rack': {'type': 'string', 'enum': ['unten', 'mitte', 'oben', ''], 'description': 'Einschubhöhe, leer wenn nicht angegeben'},
     },
     'required': ['found', 'title', 'description', 'servings', 'yield_unit', 'prep_minutes', 'cook_minutes',
-                 'total_minutes', 'ingredients', 'steps', 'notes', 'tags'],
+                 'total_minutes', 'ingredients', 'steps', 'notes', 'tags', 'category', 'oven_temp', 'oven_mode', 'oven_rack'],
     'additionalProperties': False,
 }
-SYSTEM = """Du überträgst Rezepte aus Fotos (Kochbuchseiten, handgeschriebene Karten, Screenshots) oder Text in eine Rezepte-App.
+SYSTEM = """Du überträgst Rezepte aus Fotos (Backbuchseiten, handgeschriebene Karten, Screenshots) oder Text in eine Back-App für Kuchen, Brot, Plätzchen und Herzhaftes.
 
 - Übernimm das Rezept vollständig und getreu. Erfinde nichts dazu: keine Zutaten, Mengen, Zeiten oder Schritte, die nicht in der Vorlage stehen. Unbekannte Zahlen sind 0.
 - Schreib auf Deutsch. Ist die Vorlage in einer anderen Sprache, übersetze sie und rechne amerikanische Maße (cups, oz, °F) in g, ml und °C um.
@@ -464,6 +522,8 @@ SYSTEM = """Du überträgst Rezepte aus Fotos (Kochbuchseiten, handgeschriebene 
 - Ein Arbeitsschritt pro Eintrag, ohne Nummerierung, in ganzen Sätzen. Zusammengehörende Sätze bleiben in einem Schritt.
 - Hat die Vorlage Abschnitte (z. B. „Für den Teig“, „Für die Füllung“), nutz sie als heading; sonst eine einzige Gruppe mit leerem heading.
 - Bei Handschrift: Lies sorgfältig; nur wenn ein Wort wirklich nicht lesbar ist, schreib [?].
+- Ofen: Backtemperatur, Heizart und Einschubhöhe in die eigenen Felder übernehmen, aber auch im jeweiligen Schritt stehen lassen. Gibt es mehrere Temperaturen, nimm die Hauptbacktemperatur.
+- Geh-, Ruhe- und Backzeiten im Schritt als Zahl mit Einheit schreiben, z. B. „60 Minuten gehen lassen“, damit die App daraus Timer macht.
 - Steht kein Rezept im Material, setz found auf false."""
 
 
@@ -536,4 +596,5 @@ def from_ai(key, images=(), text='', hint=''):
         ingredients=_sections(r['ingredients']), steps=_sections(r['steps']), notes=r['notes'],
         servings=max(0, r['servings']), prep=max(0, r['prep_minutes']), cook=max(0, r['cook_minutes']),
         total=max(0, r['total_minutes']), tags=[t for t in r['tags'] if t][:6],
+        category=r['category'], oven_temp=max(0, min(r['oven_temp'], 320)), oven_mode=r['oven_mode'], oven_rack=r['oven_rack'],
         **{'yield': r['yield_unit'][:40]})

@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Löffele – Backrezepte für Familie und Freunde</title>
+<meta name="description" content="Löffele ist eine selbst gehostete Back-App: Rezepte per Link, Text oder Foto einfügen, Schritt für Schritt backen, Zeitplan rückwärts rechnen und alles mit Familie und Freunden teilen.">
+<meta name="theme-color" content="#F4F2EF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151312" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="Löffele – Backrezepte für Familie und Freunde">
+<meta property="og:description" content="Selbst gehostete Back-App, die aussieht wie eine iPhone-App.">
+<meta property="og:image" content="screenshots/rezepte.jpg">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #F4F2EF; --bg2: #FFFFFF; --ink: #3A3532; --label: #1D1B1A; --label2: rgba(60,55,50,.66); --sep: rgba(60,55,50,.14);
+    --accent: #9A6A42; --accent-soft: rgba(154,106,66,.12); --sand: #D8C3A5;
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro", system-ui, "Segoe UI", Roboto, sans-serif;
+    --round: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif;
+    --spring: cubic-bezier(.32,.72,0,1);
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #151312; --bg2: #201D1B; --ink: #EDE3D6; --label: #F3EEE8; --label2: rgba(235,225,212,.62); --sep: rgba(235,225,212,.12);
+      --accent: #D9B68E; --accent-soft: rgba(217,182,142,.14); }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font: 17px/1.5 var(--font); color: var(--label); background: var(--bg); -webkit-font-smoothing: antialiased; letter-spacing: -.01em; }
+  a { color: var(--accent); text-decoration: none; }
+  img { display: block; max-width: 100%; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  /* Navigation */
+  nav { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 72%, transparent);
+    -webkit-backdrop-filter: blur(20px) saturate(1.8); backdrop-filter: blur(20px) saturate(1.8); border-bottom: .5px solid var(--sep); }
+  nav .wrap { height: 56px; display: flex; align-items: center; gap: 22px; }
+  .brand { display: flex; align-items: center; gap: 9px; color: var(--label); font: 800 20px/1 var(--round); letter-spacing: -.02em; margin-right: auto; }
+  .brand img { width: 30px; height: 30px; }
+  nav a.l { color: var(--label2); font-size: 14px; }
+  nav a.l:hover { color: var(--label); }
+  .pill { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 16px; border-radius: 17px; background: var(--ink); color: var(--bg); font-size: 14px; font-weight: 600; }
+  @media (max-width: 640px) { nav a.l { display: none; } }
+
+  /* Hero */
+  .hero { text-align: center; padding: 72px 0 0; overflow: hidden; }
+  .hero .icon { width: 128px; height: 128px; margin: 0 auto; border-radius: 30px; box-shadow: 0 24px 50px rgba(40,30,20,.25), 0 2px 6px rgba(0,0,0,.08); }
+  .hero h1 { margin: 28px auto 0; max-width: 14ch; font: 800 clamp(42px, 7vw, 76px)/1.03 var(--round); letter-spacing: -.035em; color: var(--ink); }
+  .hero p.lead { margin: 20px auto 0; max-width: 34em; font-size: clamp(18px, 2.2vw, 22px); color: var(--label2); line-height: 1.45; }
+  .ctas { margin-top: 32px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; height: 52px; padding: 0 26px; border-radius: 26px; font-weight: 600; font-size: 17px; transition: transform .25s var(--spring); }
+  .btn:active { transform: scale(.96); }
+  .btn.primary { background: var(--ink); color: var(--bg); }
+  .btn.ghost { background: var(--bg2); color: var(--label); box-shadow: 0 0 0 .5px var(--sep); }
+  .btn svg { width: 20px; height: 20px; }
+  .phones { margin-top: 64px; display: flex; justify-content: center; align-items: flex-end; gap: clamp(12px, 3vw, 36px); padding-bottom: 0; }
+  .phone { width: clamp(180px, 24vw, 280px); aspect-ratio: 390 / 844; border-radius: clamp(28px, 4vw, 46px); padding: 9px; background: #1B1918;
+    box-shadow: 0 40px 80px rgba(40,30,20,.22), 0 0 0 1px rgba(255,255,255,.06) inset; flex: none; }
+  .phone img { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: clamp(20px, 3.2vw, 38px); }
+  .phones .phone:nth-child(1), .phones .phone:nth-child(3) { transform: translateY(40px) scale(.92); }
+  @media (max-width: 640px) { .phones .phone:nth-child(1), .phones .phone:nth-child(3) { display: none; } .phones .phone { width: 72vw; } }
+
+  /* Abschnitte */
+  section.feature { padding: 120px 0 0; }
+  .feature .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+  .feature.flip .text { order: 2; }
+  .feature .eyebrow { color: var(--accent); font-weight: 700; font-size: 15px; text-transform: uppercase; letter-spacing: .06em; }
+  .feature h2 { margin: 10px 0 0; font: 800 clamp(32px, 4.4vw, 48px)/1.08 var(--round); letter-spacing: -.03em; color: var(--ink); }
+  .feature p { color: var(--label2); font-size: 19px; margin: 18px 0 0; }
+  .feature ul { margin: 22px 0 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+  .feature li { display: flex; gap: 12px; align-items: flex-start; }
+  .feature li::before { content: ""; flex: none; width: 22px; height: 22px; margin-top: 2px; border-radius: 50%; background: var(--accent-soft)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239A6A42' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4L18 8'/%3E%3C/svg%3E") center/14px no-repeat; }
+  .feature .media { display: flex; justify-content: center; }
+  @media (max-width: 820px) {
+    section.feature { padding-top: 88px; }
+    .feature .wrap { grid-template-columns: 1fr; gap: 40px; }
+    .feature.flip .text { order: 0; }
+    .feature .phone { width: 66vw; max-width: 300px; }
+  }
+
+  /* Raster kleiner Funktionen */
+  .more { padding: 130px 0 0; }
+  .more h2, .install h2 { text-align: center; margin: 0; font: 800 clamp(32px, 4.4vw, 48px)/1.08 var(--round); letter-spacing: -.03em; color: var(--ink); }
+  .more p.sub, .install p.sub { text-align: center; color: var(--label2); font-size: 19px; margin: 14px auto 0; max-width: 36em; }
+  .cards { margin-top: 44px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .card { background: var(--bg2); border-radius: 24px; padding: 24px; box-shadow: 0 0 0 .5px var(--sep); }
+  .card .ic { width: 44px; height: 44px; border-radius: 13px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; }
+  .card .ic svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .card h3 { margin: 16px 0 6px; font-size: 19px; letter-spacing: -.015em; }
+  .card p { margin: 0; color: var(--label2); font-size: 15.5px; line-height: 1.45; }
+  @media (max-width: 820px) { .cards { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 540px) { .cards { grid-template-columns: 1fr; } }
+
+  /* Installation */
+  .install { padding: 130px 0 0; }
+  .steps { margin: 44px auto 0; max-width: 760px; display: grid; gap: 16px; }
+  .step { background: var(--bg2); border-radius: 24px; padding: 24px; box-shadow: 0 0 0 .5px var(--sep); }
+  .step h3 { margin: 0 0 4px; font-size: 19px; display: flex; align-items: center; gap: 10px; }
+  .step h3 b { width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: var(--bg); display: grid; place-items: center; font: 700 14px/1 var(--round); }
+  .step p { margin: 6px 0 0; color: var(--label2); font-size: 15.5px; }
+  pre { position: relative; margin: 14px 0 0; padding: 16px 18px; border-radius: 14px; background: #24201E; color: #EDE3D6; font: 13.5px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-x: auto; }
+  pre .copy { position: absolute; top: 10px; right: 10px; height: 30px; padding: 0 12px; border: 0; border-radius: 15px; background: rgba(255,255,255,.12); color: #EDE3D6; font: 600 13px/1 var(--font); cursor: pointer; }
+  pre .copy:hover { background: rgba(255,255,255,.2); }
+  pre .k { color: #D9B68E; }
+
+  footer { margin-top: 130px; padding: 40px 0 60px; border-top: .5px solid var(--sep); color: var(--label2); font-size: 14px; }
+  footer .wrap { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  footer .brand { font-size: 17px; }
+  footer .brand img { width: 24px; height: 24px; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s ease, transform .9s var(--spring); }
+    .reveal.on { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="brand" href="#"><img src="logo.svg" alt="">Löffele</a>
+  <a class="l" href="#einfuegen">Funktionen</a>
+  <a class="l" href="#install">Installieren</a>
+  <a class="pill" href="https://github.com/yosip9999/loeffele">GitHub</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <img class="icon" src="logo.svg" alt="Löffele-Logo: Kochlöffel und Schneebesen">
+  <h1>Backrezepte für Familie und Freunde.</h1>
+  <p class="lead">Omas Apfelkuchen, Bens Sonntagsbrötchen, Annas Vanillekipferl: Löffele sammelt eure Backrezepte an einem Ort. Auf deinem eigenen Server, ohne Konten, mit einer App, die sich anfühlt wie fürs iPhone gemacht.</p>
+  <div class="ctas">
+    <a class="btn primary" href="#install">Selbst hosten</a>
+    <a class="btn ghost" href="https://github.com/yosip9999/loeffele"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.1-1.47-1.1-1.47-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>Auf GitHub</a>
+  </div>
+  <div class="phones">
+    <div class="phone"><img src="screenshots/rezept.jpg" alt="Rezeptseite mit Ofen-Angaben"></div>
+    <div class="phone"><img src="screenshots/rezepte.jpg" alt="Rezeptübersicht mit Kategorien"></div>
+    <div class="phone"><img src="screenshots/backen.jpg" alt="Backmodus mit Timer"></div>
+  </div>
+</div></header>
+
+<section class="feature" id="einfuegen"><div class="wrap">
+  <div class="text reveal">
+    <div class="eyebrow">Einfügen</div>
+    <h2>Ein Tipp, und das Rezept ist drin.</h2>
+    <p>Link kopieren, Löffele öffnen, „Einfügen“. Löffele erkennt selbst, ob es ein Link, ein Text oder ein Foto ist, und sortiert alles in Zutaten, Schritte und Ofen-Angaben.</p>
+    <ul>
+      <li>Chefkoch, Lecker, Kitchen Stories und fast alle Back-Blogs, mit Foto, Zeiten und Portionen</li>
+      <li>Rezepte aus WhatsApp oder E-Mail, auch ohne feste Form</li>
+      <li>Fotos von Backbüchern und handgeschriebenen Rezeptkarten (optional mit KI)</li>
+      <li>Direkt aus Safari teilen, per Kurzbefehl oder Lesezeichen</li>
+    </ul>
+  </div>
+  <div class="media reveal"><div class="phone"><img src="screenshots/einfuegen.jpg" alt="Rezept hinzufügen: ein Feld für Link, Text oder Foto" loading="lazy"></div></div>
+</div></section>
+
+<section class="feature flip"><div class="wrap">
+  <div class="text reveal">
+    <div class="eyebrow">Backen</div>
+    <h2>Schritt für Schritt, mit Mehl an den Händen.</h2>
+    <p>Im Backmodus bleibt der Bildschirm an, die Schritte sind groß genug für einen Blick aus einem Meter Entfernung, und Zeiten im Text sind Timer zum Antippen.</p>
+    <ul>
+      <li>Temperatur, Heizart und Einschub immer im Blick</li>
+      <li>Umluft ↔ Ober-/Unterhitze mit einem Tipp umgerechnet</li>
+      <li>Mengen umrechnen: ½ TL statt 0,47 TL, 1,5 kg statt 1500 g</li>
+      <li>Zutaten beim Abwiegen abhaken</li>
+    </ul>
+  </div>
+  <div class="media reveal"><div class="phone"><img src="screenshots/backen.jpg" alt="Backmodus: Schritt mit Ofen-Angabe und Timer" loading="lazy"></div></div>
+</div></section>
+
+<section class="feature"><div class="wrap">
+  <div class="text reveal">
+    <div class="eyebrow">Zeitplan</div>
+    <h2>„Um 8 Uhr sollen die Brötchen fertig sein.“</h2>
+    <p>Gerade bei Hefe- und Sauerteig gilt: Wer zu spät anfängt, frühstückt Toast. Löffele rechnet rückwärts, wann welcher Schritt dran ist.</p>
+    <ul>
+      <li>Geh-, Ruhe- und Backzeiten werden aus dem Rezept gelesen</li>
+      <li>Jeder Schritt lässt sich anpassen, der Plan rechnet sofort neu</li>
+      <li>Mit einem Tipp in den Kalender, inklusive Erinnerungen</li>
+    </ul>
+  </div>
+  <div class="media reveal"><div class="phone"><img src="screenshots/zeitplan.jpg" alt="Zeitplan rückwärts für Dinkelbrötchen über Nacht" loading="lazy"></div></div>
+</div></section>
+
+<section class="feature flip"><div class="wrap">
+  <div class="text reveal">
+    <div class="eyebrow">Miteinander</div>
+    <h2>Das Familienbackbuch, das nie verloren geht.</h2>
+    <p>Alle im Bekanntenkreis sehen alle Rezepte. Einladen per QR-Code, Namen wählen, fertig. Kein Konto, kein Passwort, keine Werbung.</p>
+    <ul>
+      <li>Sammlungen wie „Weihnachten“ oder „Omas Rezepte“</li>
+      <li>Ändern kann nur, wer ein Rezept eingestellt hat; andere machen eine Kopie</li>
+      <li>Papierkorb, Rückgängig und automatische Sicherungen</li>
+    </ul>
+  </div>
+  <div class="media reveal"><div class="phone"><img src="screenshots/sammlungen.jpg" alt="Sammlungen" loading="lazy"></div></div>
+</div></section>
+
+<section class="more"><div class="wrap">
+  <h2 class="reveal">Und noch mehr.</h2>
+  <p class="sub reveal">Klein, schnell und auf deinem eigenen Server.</p>
+  <div class="cards">
+    <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 8.5 8.5A6.5 6.5 0 0 1 12 3.5z"/></svg></div><h3>Hell und dunkel</h3><p>Folgt der Einstellung deines Handys, abends angenehm gedeckt.</p></div>
+    <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></div><h3>Wie eine App</h3><p>Zum Home-Bildschirm hinzufügen, und Löffele startet ohne Browserleiste.</p></div>
+    <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 9.5a13 13 0 0 1 18 0M6 13a8.5 8.5 0 0 1 12 0M9.2 16.3a4 4 0 0 1 5.6 0"/><path d="M3 3l18 18"/></svg></div><h3>Offline lesen</h3><p>Rezepte und Fotos bleiben auch ohne Netz in der Backstube verfügbar.</p></div>
+    <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3.5l1.6 4.9 4.9 1.6-4.9 1.6L12 16.5l-1.6-4.9L5.5 10l4.9-1.6z"/></svg></div><h3>KI, wenn du willst</h3><p>Mit eigenem Claude-Schlüssel liest Löffele auch Handschrift. Ohne geht alles andere trotzdem.</p></div>
+    <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="6" rx="2"/><rect x="3.5" y="14" width="17" height="6" rx="2"/><path d="M7 7h.01M7 17h.01"/></svg></div><h3>Deine Daten</h3><p>Alles liegt in einer JSON-Datei auf deinem Server. Export mit einem Klick.</p></div>
+    <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 7l8-4 8 4-8 4zM4 12l8 4 8-4M4 17l8 4 8-4"/></svg></div><h3>Winzig</h3><p>Python-Standardbibliothek, reines JavaScript, kein Build-Schritt. Läuft auf jedem NAS.</p></div>
+  </div>
+</div></section>
+
+<section class="install" id="install"><div class="wrap">
+  <h2 class="reveal">In fünf Minuten startklar.</h2>
+  <p class="sub reveal">Löffele läuft als Docker-Container, zum Beispiel auf TrueNAS SCALE, einem Raspberry Pi oder jedem Server mit Docker.</p>
+  <div class="steps">
+    <div class="step reveal"><h3><b>1</b>TrueNAS SCALE</h3>
+      <p>Apps → Discover Apps → ⋮ → <i>Install via YAML</i>, Name <code>loeffele</code>, dann einfügen:</p>
+<pre id="yaml"><button class="copy" data-copy="yaml">Kopieren</button><span class="k">services:</span>
+  <span class="k">loeffele:</span>
+    <span class="k">image:</span> ghcr.io/yosip9999/loeffele:latest
+    <span class="k">restart:</span> unless-stopped
+    <span class="k">ports:</span>
+      - "8001:8000"
+    <span class="k">volumes:</span>
+      - loeffele-data:/data
+    <span class="k">environment:</span>
+      <span class="k">TZ:</span> Europe/Berlin
+
+<span class="k">volumes:</span>
+  <span class="k">loeffele-data:</span></pre></div>
+    <div class="step reveal"><h3><b>2</b>Oder mit Docker Compose</h3>
+<pre id="compose"><button class="copy" data-copy="compose">Kopieren</button>git clone https://github.com/yosip9999/loeffele.git
+cd loeffele && docker compose up -d --build</pre></div>
+    <div class="step reveal"><h3><b>3</b>Öffnen und einladen</h3>
+      <p>Unter <code>http://&lt;server&gt;:8001</code> öffnen, Namen eintragen und unter „Mehr → Leute einladen“ den QR-Code teilen. Für die volle App-Erfahrung auf dem Handy empfiehlt sich HTTPS, etwa über einen Reverse-Proxy oder Tailscale.</p></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <span class="brand"><img src="logo.svg" alt="">Löffele</span>
+  <span>Open Source unter MIT-Lizenz · <a href="https://github.com/yosip9999/loeffele">github.com/yosip9999/loeffele</a></span>
+</div></footer>
+
+<script>
+  document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+    const pre = document.getElementById(b.dataset.copy);
+    const text = [...pre.childNodes].filter(n => n !== b).map(n => n.textContent).join('').trim();
+    try { await navigator.clipboard.writeText(text); b.textContent = 'Kopiert'; setTimeout(() => (b.textContent = 'Kopieren'), 1600); } catch { }
+  }));
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
