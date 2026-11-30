@@ -1,0 +1,15 @@
+# TrueNAS SCALE: Apps → Discover Apps → ⋮ → Install via YAML, Name „loeffele“
+services:
+  loeffele:
+    image: ghcr.io/yosip9999/loeffele:latest
+    restart: unless-stopped
+    ports:
+      - "8001:8000"
+    volumes:
+      - loeffele-data:/data
+    environment:
+      TZ: Europe/Berlin
+      # ANTHROPIC_API_KEY: sk-ant-...   # optional, für die KI-Erkennung
+
+volumes:
+  loeffele-data:

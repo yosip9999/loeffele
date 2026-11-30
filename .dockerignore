@@ -1,0 +1,8 @@
+data/
+docs/
+.github/
+.git/
+.claude/
+*.zip
+**/__pycache__
+.env
