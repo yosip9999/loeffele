@@ -53,7 +53,7 @@ services:
     image: ghcr.io/yosip9999/loeffele:latest
     restart: unless-stopped
     ports:
-      - "8001:8000"
+      - "8002:8000"
     volumes:
       - loeffele-data:/data
     environment:
@@ -63,7 +63,7 @@ volumes:
   loeffele-data:
 ```
 
-2. Die App unter `http://<truenas-ip>:8001` öffnen und den eigenen Namen eintragen.
+2. Die App unter `http://<truenas-ip>:8002` öffnen und den eigenen Namen eintragen.
 
 Den Speicher legt TrueNAS selbst an, die Rechte setzt der Container (eigener Benutzer, UID 3101). **Update:** App → *Update* bzw. *Pull Image and Redeploy*.
 
@@ -74,13 +74,13 @@ git clone https://github.com/yosip9999/loeffele.git && cd loeffele
 docker compose up -d --build
 ```
 
-Danach läuft Löffele auf `http://localhost:8001`, die Daten liegen in `./data`.
+Danach läuft Löffele auf `http://localhost:8002`, die Daten liegen in `./data`.
 
 ### Ohne Docker
 
 ```bash
 pip install -r requirements.txt   # nur für die KI-Erkennung nötig
-PORT=8001 python3 app/server.py
+PORT=8002 python3 app/server.py
 ```
 
 ## HTTPS empfohlen
